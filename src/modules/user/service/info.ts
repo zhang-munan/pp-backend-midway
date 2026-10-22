@@ -8,6 +8,7 @@ import { PluginService } from '../../plugin/service/info';
 import { UserInfoEntity } from '../entity/info';
 import { UserSmsService } from './sms';
 import { UserWxService } from './wx';
+import { CareDataService } from '../../care/service/data';
 
 /**
  * 用户信息
@@ -25,6 +26,9 @@ export class UserInfoService extends BaseService {
 
   @Inject()
   userWxService: UserWxService;
+
+  @Inject()
+  careDataService: CareDataService;
 
   /**
    * 绑定小程序手机号
@@ -54,10 +58,11 @@ export class UserInfoService extends BaseService {
   }
 
   /**
-   * 注销
+   * 注销：删除档案、记录、消息、AI 会话等业务数据，账号匿名化；订单作为交易凭证保留
    * @param userId
    */
   async logoff(userId: number) {
+    await this.careDataService.purge(userId, { account: true });
     await this.userInfoEntity.update(
       { id: userId },
       {
@@ -66,6 +71,7 @@ export class UserInfoService extends BaseService {
         unionid: null,
         nickName: `已注销-00${userId}`,
         avatarUrl: null,
+        description: null,
       }
     );
   }

@@ -39,4 +39,10 @@ export class PetInfoEntity extends BaseEntity {
 
   @Column({ comment: '状态', dict: ['正常', '已离世', '已送养'], default: 0 })
   status: number;
+
+  @Column({ comment: '共享给家庭成员', dict: ['否', '是'], default: 0 })
+  shared: number;
+
+  @Column({ comment: '数据来源', dict: ['用户录入', 'AI识别', '商城订单', '商家服务'], default: 0 })
+  sourceType: number;
 }

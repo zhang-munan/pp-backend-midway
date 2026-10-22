@@ -1,31 +1,38 @@
 {
   "base_sys_param": [
       {
-          "keyName": "rich",
-          "name": "富文本参数",
-          "data": "<h3><strong>这是一个富文本</strong></h3><p>xxx</p><p>xxxxxxxxxx</p><p><br></p>",
+          "keyName": "iosPayEnabled",
+          "name": "iOS 允许购买会员",
+          "data": "false",
+          "dataType": 0,
+          "remark": "苹果虚拟支付政策限制，默认关闭；改为 true 后 iOS 端显示购买入口"
+      },
+      {
+          "keyName": "userAgreement",
+          "name": "用户协议",
+          "data": "<h3>毛与叶用户协议</h3><p>请在管理后台「参数配置」中维护正式协议内容。</p>",
           "dataType": 1,
           "remark": null
       },
       {
-          "keyName": "json",
-          "name": "JSON参数",
-          "data": "{\n  \"code\": 111233\n}",
-          "dataType": 0,
+          "keyName": "privacyPolicy",
+          "name": "隐私政策",
+          "data": "<h3>毛与叶隐私政策</h3><p>请在管理后台「参数配置」中维护正式隐私政策内容。</p>",
+          "dataType": 1,
           "remark": null
       },
       {
-          "keyName": "file",
-          "name": "文件",
-          "data": "",
-          "dataType": 2,
+          "keyName": "plusAgreement",
+          "name": "Plus 会员服务协议",
+          "data": "<h3>毛与叶 Plus 会员服务协议</h3><p>会员为一次性购买，不自动续费。月卡、年卡自支付成功起生效，在有效期末尾顺延；终身卡长期有效。核心记录与提醒功能永久免费。如需退款，可在「购买记录」中提交申请，审核通过后原路退回并收回对应会员时长。</p>",
+          "dataType": 1,
           "remark": null
       },
       {
-          "keyName": "text",
-          "name": "测试",
-          "data": "这是一段字符串",
-          "dataType": 0,
+          "keyName": "aiNotice",
+          "name": "AI 使用说明",
+          "data": "<h3>AI 使用说明</h3><p>智慧助手的问诊、诊断与识别结果由大模型根据你提供的照片、描述和档案信息生成，仅供日常参考，不替代执业兽医、植物专家或其他专业意见。</p><p>宠物出现精神萎靡、持续呕吐腹泻、呼吸困难、抽搐、误食等情况时，请立即就医。</p><p>你的提问与照片会经过内容安全检测，并用于生成本次回答；咨询记录保存在你的账号中，可随时在「咨询记录」中删除。</p>",
+          "dataType": 1,
           "remark": null
       }
   ],

@@ -16,6 +16,9 @@ export class PlantInfoEntity extends BaseEntity {
   @Column({ comment: '品种名称', nullable: true, length: 100 })
   speciesName: string;
 
+  @Column({ comment: '品种库ID', nullable: true })
+  speciesId: number;
+
   @Column({ comment: '照片', nullable: true })
   avatar: string;
 
@@ -27,6 +30,9 @@ export class PlantInfoEntity extends BaseEntity {
 
   @Column({ comment: '浇水周期（天）', default: 5 })
   waterCycleDays: number;
+
+  @Column({ comment: '按季节自动调整浇水周期', dict: ['关闭', '开启'], default: 1 })
+  autoSeason: number;
 
   @Column({ comment: '上次浇水日期', nullable: true })
   lastWaterDate: string;
@@ -40,9 +46,18 @@ export class PlantInfoEntity extends BaseEntity {
   @Column({ comment: '上次施肥日期', nullable: true })
   lastFertilizeDate: string;
 
+  @Column({ comment: '下次施肥日期（自动计算）', nullable: true })
+  nextFertilizeDate: string;
+
   @Column({ comment: '状态', dict: ['正常', '已枯萎', '已送人'], default: 0 })
   status: number;
 
   @Column({ comment: '备注', type: 'text', nullable: true })
   description: string;
+
+  @Column({ comment: '共享给家庭成员', dict: ['否', '是'], default: 0 })
+  shared: number;
+
+  @Column({ comment: '数据来源', dict: ['用户录入', 'AI识别', '商城订单', '商家服务'], default: 0 })
+  sourceType: number;
 }

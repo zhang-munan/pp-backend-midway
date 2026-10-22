@@ -13,7 +13,7 @@ export default {
   // 生产环境必须通过 APP_KEYS 注入随机密钥；本地开发才使用下面的默认值。
   keys: process.env.APP_KEYS || 'local-development-only-change-me',
   koa: {
-    port: availablePort(8301),
+    port: Number(process.env.PORT) || availablePort(8301),
   },
   // 开启异步上下文管理
   asyncContextManager: {
@@ -28,7 +28,7 @@ export default {
         dir: path.join(__dirname, '..', '..', 'public'),
       },
       static: {
-        prefix: '/send/uploads',
+        prefix: '/maoyu/uploads',
         dir: pUploadPath(),
       },
     },

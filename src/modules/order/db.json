@@ -1,0 +1,44 @@
+{
+  "product_info": [
+    {
+      "name": "Plus 月卡",
+      "subtitle": "先体验一个月",
+      "planType": 0,
+      "durationDays": 31,
+      "description": "无限添加宠物与植物 · AI 问答与识别不限次 · 疫苗本导出 · 体重趋势分析 · 完整版年度报告",
+      "originalPrice": 600,
+      "sellPrice": 600,
+      "firstPrice": 0,
+      "status": 1,
+      "sortOrder": 3
+    },
+    {
+      "name": "Plus 年卡",
+      "subtitle": "首年 15 元，次年起 25 元/年",
+      "planType": 1,
+      "durationDays": 365,
+      "tagContent": "首年特惠",
+      "tagBackgroundColor": "#F5A524",
+      "description": "无限添加宠物与植物 · AI 问答与识别不限次 · 疫苗本导出 · 体重趋势分析 · 完整版年度报告",
+      "originalPrice": 7200,
+      "sellPrice": 2500,
+      "firstPrice": 1500,
+      "status": 1,
+      "sortOrder": 1
+    },
+    {
+      "name": "Plus 终身卡",
+      "subtitle": "一次购买，永久陪伴",
+      "planType": 2,
+      "durationDays": 0,
+      "tagContent": "最划算",
+      "tagBackgroundColor": "#329E6B",
+      "description": "无限添加宠物与植物 · AI 问答与识别不限次 · 疫苗本导出 · 体重趋势分析 · 完整版年度报告 · 专属徽章",
+      "originalPrice": 9900,
+      "sellPrice": 4800,
+      "firstPrice": 0,
+      "status": 1,
+      "sortOrder": 2
+    }
+  ]
+}

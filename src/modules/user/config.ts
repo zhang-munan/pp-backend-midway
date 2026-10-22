@@ -27,8 +27,8 @@ export default () => {
       expire: 60 * 60 * 24,
       // 刷新token 过期时间，单位秒
       refreshExpire: 60 * 60 * 24 * 30,
-      // jwt 秘钥
-      secret: '2a2339f7-9030-4862-a4d5-88132b69bd11x',
+      // jwt 秘钥，生产环境必须通过 JWT_SECRET 注入
+      secret: process.env.JWT_SECRET || '2a2339f7-9030-4862-a4d5-88132b69bd11x',
     },
   } as ModuleConfig;
 };

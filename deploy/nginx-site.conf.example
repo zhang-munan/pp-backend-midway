@@ -68,7 +68,7 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    location /send/uploads/ {
+    location /maoyu/uploads/ {
         alias /opt/apps/mao-yu-ye/uploads/;
     }
 }

@@ -38,9 +38,39 @@ export class PetHealthEntity extends BaseEntity {
   @Column({ comment: '下次日期（自动计算）', nullable: true })
   nextDate: string;
 
+  @Column({ comment: '提醒已被后续记录接替', dict: ['进行中', '已接替'], default: 0 })
+  closed: number;
+
+  @Column({ comment: '用药时间点（JSON 数组，HH:mm）', nullable: true, length: 200 })
+  doseTimes: string;
+
+  @Column({ comment: '疗程结束日期（用药）', nullable: true })
+  endDate: string;
+
+  @Column({ comment: '发生时间 HH:mm（打卡等）', nullable: true, length: 5 })
+  occurTime: string;
+
+  @Column({ comment: '用量/每次剂量（驱虫、用药）', nullable: true, length: 50 })
+  dosage: string;
+
+  @Column({ comment: '医院（就医、疫苗）', nullable: true, length: 100 })
+  hospital: string;
+
+  @Column({ comment: '诊断/情况（就医）', nullable: true, length: 500 })
+  diagnosis: string;
+
+  @Column({ comment: '费用（元）', nullable: true, type: 'decimal', precision: 10, scale: 2 })
+  cost: number;
+
+  @Column({ comment: '是否提醒（疫苗/驱虫/用药）', dict: ['关闭', '开启'], default: 1 })
+  remind: number;
+
   @Column({ comment: '备注', nullable: true, length: 500 })
   remark: string;
 
   @Column({ comment: '附件（照片）', nullable: true, type: 'text' })
   attachments: string;
+
+  @Column({ comment: '数据来源', dict: ['用户录入', 'AI识别', '商城订单', '商家服务'], default: 0 })
+  sourceType: number;
 }

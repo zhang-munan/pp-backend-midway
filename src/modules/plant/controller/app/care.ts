@@ -23,6 +23,28 @@ export class AppPlantCareController extends BaseController {
     );
   }
 
+  @Post('/add', { summary: '添加养护记录（施肥/换盆/拍照/其他）' })
+  async addRecord(@Body() body: any) {
+    return this.ok(await this.plantCareService.addCare(this.ctx.user.id, body || {}));
+  }
+
+  @Post('/remove', { summary: '删除养护记录' })
+  async removeRecord(@Body('id') id: number) {
+    return this.ok(await this.plantCareService.removeCare(this.ctx.user.id, id));
+  }
+
+  @Get('/calendar', { summary: '养护月历（记录+推算计划）' })
+  async calendar(@Query('month') month: string, @Query('plantId') plantId: number) {
+    return this.ok(
+      await this.plantCareService.calendar(this.ctx.user.id, month, plantId)
+    );
+  }
+
+  @Get('/growth', { summary: '生长记录与对比数据' })
+  async growth(@Query('plantId') plantId: number) {
+    return this.ok(await this.plantCareService.growth(this.ctx.user.id, plantId));
+  }
+
   @Post('/undoWater', { summary: '撤销今日浇水' })
   async undoWater(@Body('plantId') plantId: number) {
     return this.ok(

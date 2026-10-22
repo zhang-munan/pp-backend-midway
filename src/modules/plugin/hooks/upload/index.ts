@@ -7,8 +7,7 @@ import { v1 as uuid } from 'uuid';
 import { CoolCommException } from '@cool-midway/core';
 import * as _ from 'lodash';
 import { pUploadPath } from '../../../../comm/path';
-
-const PUBLIC_UPLOAD_PREFIX = '/send/uploads';
+import { PUBLIC_UPLOAD_PREFIX } from '../../../../comm/image';
 
 /**
  * 文件上传

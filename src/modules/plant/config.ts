@@ -15,5 +15,10 @@ export default () => {
     globalMiddlewares: [],
     // 模块加载顺序
     order: 0,
+    // 季节自适应浇水：品种没有 seasonAdjust 时按比例调整周期
+    season: {
+      summer: { months: [6, 7, 8], ratio: 0.75 },
+      winter: { months: [12, 1, 2], ratio: 1.5 },
+    },
   } as ModuleConfig;
 };

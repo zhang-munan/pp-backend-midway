@@ -1,11 +1,1573 @@
 [
   {
+    "name": "运营中心",
+    "router": null,
+    "perms": null,
+    "type": 0,
+    "icon": "icon-workbench",
+    "orderNum": 1,
+    "viewPath": null,
+    "keepAlive": false,
+    "isShow": true,
+    "childMenus": [
+      {
+        "name": "数据看板",
+        "router": "/maoyu/dashboard",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-count",
+        "orderNum": 1,
+        "viewPath": "modules/dashboard/views/index.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "看板总览",
+            "router": null,
+            "perms": "care:dashboard:overview",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "用户反馈",
+        "router": "/maoyu/feedback",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-msg",
+        "orderNum": 2,
+        "viewPath": "modules/feedback/views/list.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "删除",
+            "router": null,
+            "perms": "feedback:info:delete",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "feedback:info:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "feedback:info:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "feedback:info:page",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "回复反馈",
+            "router": null,
+            "perms": "feedback:info:reply",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "更新状态",
+            "router": null,
+            "perms": "feedback:info:updateStatus",
+            "type": 2,
+            "icon": null,
+            "orderNum": 6,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "消息记录",
+        "router": "/maoyu/message",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-notice",
+        "orderNum": 3,
+        "viewPath": "modules/message/views/info.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "删除",
+            "router": null,
+            "perms": "message:info:delete",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "message:info:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "message:info:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "message:info:page,user:info:page,user:info:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "发送系统消息",
+            "router": null,
+            "perms": "message:info:send",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "立即执行一次提醒任务",
+            "router": null,
+            "perms": "message:info:runReminder",
+            "type": 2,
+            "icon": null,
+            "orderNum": 6,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "订阅次数",
+        "router": "/maoyu/subscribe",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-time",
+        "orderNum": 4,
+        "viewPath": "modules/message/views/subscribe.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "message:subscribe:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "message:subscribe:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "message:subscribe:page",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "同步服务号关注者",
+            "router": null,
+            "perms": "message:subscribe:syncFollowers",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "家庭共享",
+        "router": "/maoyu/family",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-dept",
+        "orderNum": 5,
+        "viewPath": "modules/family/views/member.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "family:member:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "family:member:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "family:member:page",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "交易与会员",
+    "router": null,
+    "perms": null,
+    "type": 0,
+    "icon": "icon-vip",
+    "orderNum": 2,
+    "viewPath": null,
+    "keepAlive": false,
+    "isShow": true,
+    "childMenus": [
+      {
+        "name": "订单管理",
+        "router": "/maoyu/order",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-cart",
+        "orderNum": 1,
+        "viewPath": "modules/order/views/info.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "order:info:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "order:info:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "order:info:page",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "关闭订单",
+            "router": null,
+            "perms": "order:info:close",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "审批退款申请",
+            "router": null,
+            "perms": "order:info:refundAudit",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "同步退款状态",
+            "router": null,
+            "perms": "order:info:syncRefund",
+            "type": 2,
+            "icon": null,
+            "orderNum": 6,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "重试微信退款",
+            "router": null,
+            "perms": "order:info:retryRefund",
+            "type": 2,
+            "icon": null,
+            "orderNum": 7,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "会员套餐",
+        "router": "/maoyu/product",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-goods",
+        "orderNum": 2,
+        "viewPath": "modules/order/views/product.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "新增",
+            "router": null,
+            "perms": "order:product:add",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "删除",
+            "router": null,
+            "perms": "order:product:delete",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "修改",
+            "router": null,
+            "perms": "order:product:update",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "order:product:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "order:product:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "order:product:page",
+            "type": 2,
+            "icon": null,
+            "orderNum": 6,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "会员管理",
+        "router": "/maoyu/member",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-crown",
+        "orderNum": 3,
+        "viewPath": "modules/member/views/list.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "member:info:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "member:info:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "member:info:page,user:info:page,user:info:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "手动发放会员",
+            "router": null,
+            "perms": "member:info:grant",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "撤销会员",
+            "router": null,
+            "perms": "member:info:revoke",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "会员流水",
+        "router": "/maoyu/member-log",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-log",
+        "orderNum": 4,
+        "viewPath": "modules/member/views/log.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "member:log:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "member:log:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "member:log:page",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "用户管理",
+    "router": null,
+    "perms": null,
+    "type": 0,
+    "icon": "icon-user",
+    "orderNum": 3,
+    "viewPath": null,
+    "keepAlive": false,
+    "isShow": true,
+    "childMenus": [
+      {
+        "name": "用户列表",
+        "router": "/user/list",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-menu",
+        "orderNum": 1,
+        "viewPath": "modules/user/views/list.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "新增",
+            "router": null,
+            "perms": "user:info:add",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "删除",
+            "router": null,
+            "perms": "user:info:delete",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "修改",
+            "router": null,
+            "perms": "user:info:update",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "user:info:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "user:info:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "user:info:page",
+            "type": 2,
+            "icon": null,
+            "orderNum": 6,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "宠物档案",
+    "router": null,
+    "perms": null,
+    "type": 0,
+    "icon": "icon-like",
+    "orderNum": 4,
+    "viewPath": null,
+    "keepAlive": false,
+    "isShow": true,
+    "childMenus": [
+      {
+        "name": "宠物列表",
+        "router": "/maoyu/pet",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-list",
+        "orderNum": 1,
+        "viewPath": "modules/pet/views/info.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "新增",
+            "router": null,
+            "perms": "pet:info:add",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "删除",
+            "router": null,
+            "perms": "pet:info:delete",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "修改",
+            "router": null,
+            "perms": "pet:info:update",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "pet:info:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "pet:info:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "pet:info:page,pet:health:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 6,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "健康记录",
+        "router": "/maoyu/pet-health",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-doc",
+        "orderNum": 2,
+        "viewPath": "modules/pet/views/health.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "新增",
+            "router": null,
+            "perms": "pet:health:add",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "删除",
+            "router": null,
+            "perms": "pet:health:delete",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "修改",
+            "router": null,
+            "perms": "pet:health:update",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "pet:health:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "pet:health:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "pet:health:page",
+            "type": 2,
+            "icon": null,
+            "orderNum": 6,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "植物档案",
+    "router": null,
+    "perms": null,
+    "type": 0,
+    "icon": "icon-light",
+    "orderNum": 5,
+    "viewPath": null,
+    "keepAlive": false,
+    "isShow": true,
+    "childMenus": [
+      {
+        "name": "植物列表",
+        "router": "/maoyu/plant",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-list",
+        "orderNum": 1,
+        "viewPath": "modules/plant/views/info.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "新增",
+            "router": null,
+            "perms": "plant:info:add",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "删除",
+            "router": null,
+            "perms": "plant:info:delete",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "修改",
+            "router": null,
+            "perms": "plant:info:update",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "plant:info:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "plant:info:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "plant:info:page,plant:care:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 6,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "养护记录",
+        "router": "/maoyu/plant-care",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-time",
+        "orderNum": 2,
+        "viewPath": "modules/plant/views/care.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "删除",
+            "router": null,
+            "perms": "plant:care:delete",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "修改",
+            "router": null,
+            "perms": "plant:care:update",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "plant:care:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "plant:care:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "plant:care:page",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "品种库",
+        "router": "/maoyu/species",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-dict",
+        "orderNum": 3,
+        "viewPath": "modules/plant/views/species.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "新增",
+            "router": null,
+            "perms": "plant:species:add",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "删除",
+            "router": null,
+            "perms": "plant:species:delete",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "修改",
+            "router": null,
+            "perms": "plant:species:update",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "plant:species:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "plant:species:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "plant:species:page",
+            "type": 2,
+            "icon": null,
+            "orderNum": 6,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "AI 批量生成品种参数",
+            "router": null,
+            "perms": "plant:species:aiGenerate",
+            "type": 2,
+            "icon": null,
+            "orderNum": 7,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "审核品种",
+            "router": null,
+            "perms": "plant:species:review",
+            "type": 2,
+            "icon": null,
+            "orderNum": 8,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "养护攻略",
+        "router": "/maoyu/guide",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-tutorial",
+        "orderNum": 4,
+        "viewPath": "modules/plant/views/guide.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "新增",
+            "router": null,
+            "perms": "plant:guide:add",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "删除",
+            "router": null,
+            "perms": "plant:guide:delete",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "修改",
+            "router": null,
+            "perms": "plant:guide:update",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "plant:guide:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "plant:guide:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "plant:guide:page,plant:species:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 6,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "AI 生成品种攻略草稿",
+            "router": null,
+            "perms": "plant:guide:aiDraft",
+            "type": 2,
+            "icon": null,
+            "orderNum": 7,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "审核攻略",
+            "router": null,
+            "perms": "plant:guide:review",
+            "type": 2,
+            "icon": null,
+            "orderNum": 8,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "病害急救",
+        "router": "/maoyu/disease",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-warn",
+        "orderNum": 5,
+        "viewPath": "modules/plant/views/disease.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "新增",
+            "router": null,
+            "perms": "plant:disease:add",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "删除",
+            "router": null,
+            "perms": "plant:disease:delete",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "修改",
+            "router": null,
+            "perms": "plant:disease:update",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "plant:disease:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "plant:disease:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 5,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "plant:disease:page",
+            "type": 2,
+            "icon": null,
+            "orderNum": 6,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "AI 生成病害急救草稿",
+            "router": null,
+            "perms": "plant:disease:aiDraft",
+            "type": 2,
+            "icon": null,
+            "orderNum": 7,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "审核病害急救",
+            "router": null,
+            "perms": "plant:disease:review",
+            "type": 2,
+            "icon": null,
+            "orderNum": 8,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "AI 助手",
+    "router": null,
+    "perms": null,
+    "type": 0,
+    "icon": "icon-discover",
+    "orderNum": 6,
+    "viewPath": null,
+    "keepAlive": false,
+    "isShow": true,
+    "childMenus": [
+      {
+        "name": "会话日志",
+        "router": "/maoyu/ai-conversation",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-msg",
+        "orderNum": 1,
+        "viewPath": "modules/ai/views/conversation.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "删除",
+            "router": null,
+            "perms": "ai:conversation:delete",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "详情",
+            "router": null,
+            "perms": "ai:conversation:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "ai:conversation:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 3,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "ai:conversation:page,ai:message:list,ai:message:info",
+            "type": 2,
+            "icon": null,
+            "orderNum": 4,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "额度用量",
+        "router": "/maoyu/ai-usage",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-count",
+        "orderNum": 2,
+        "viewPath": "modules/ai/views/usage.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "列表",
+            "router": null,
+            "perms": "ai:usage:list",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          },
+          {
+            "name": "分页",
+            "router": null,
+            "perms": "ai:usage:page",
+            "type": 2,
+            "icon": null,
+            "orderNum": 2,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "商城（二期）",
+    "router": null,
+    "perms": null,
+    "type": 0,
+    "icon": "icon-cart",
+    "orderNum": 7,
+    "viewPath": null,
+    "keepAlive": false,
+    "isShow": true,
+    "childMenus": [
+      {
+        "name": "商城管理",
+        "router": "/phase2/mall",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-goods",
+        "orderNum": 1,
+        "viewPath": "modules/mall/views/coming.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": []
+      },
+      {
+        "name": "商家管理",
+        "router": "/phase2/merchant",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-dept",
+        "orderNum": 2,
+        "viewPath": "modules/mall/views/coming.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": []
+      }
+    ]
+  },
+  {
     "name": "系统管理",
     "router": "/sys",
     "perms": null,
     "type": 0,
     "icon": "icon-set",
-    "orderNum": 2,
+    "orderNum": 20,
     "viewPath": null,
     "keepAlive": true,
     "isShow": true,
@@ -93,7 +1655,7 @@
     "perms": null,
     "type": 0,
     "icon": "icon-data",
-    "orderNum": 7,
+    "orderNum": 21,
     "viewPath": null,
     "keepAlive": true,
     "isShow": true,
@@ -137,37 +1699,12 @@
     ]
   },
   {
-    "name": "用户管理",
-    "router": null,
-    "perms": null,
-    "type": 0,
-    "icon": "icon-user",
-    "orderNum": 11,
-    "viewPath": null,
-    "keepAlive": true,
-    "isShow": true,
-    "childMenus": [
-      {
-        "name": "用户列表",
-        "router": "/user/list",
-        "perms": null,
-        "type": 1,
-        "icon": "icon-menu",
-        "orderNum": 1,
-        "viewPath": "modules/user/views/list.vue",
-        "keepAlive": true,
-        "isShow": true,
-        "childMenus": []
-      }
-    ]
-  },
-  {
     "name": "扩展管理",
     "router": null,
     "perms": null,
     "type": 0,
     "icon": "icon-favor",
-    "orderNum": 8,
+    "orderNum": 22,
     "viewPath": null,
     "keepAlive": true,
     "isShow": true,
@@ -184,106 +1721,6 @@
         "keepAlive": true,
         "isShow": true,
         "childMenus": []
-      }
-    ]
-  },
-  {
-    "name": "毛与叶业务",
-    "router": "/maoyu",
-    "perms": null,
-    "type": 0,
-    "icon": "icon-app",
-    "orderNum": 1,
-    "viewPath": null,
-    "keepAlive": false,
-    "isShow": true,
-    "childMenus": [
-      {
-        "name": "宠物档案",
-        "router": "/maoyu/pet",
-        "perms": null,
-        "type": 1,
-        "icon": "icon-app",
-        "orderNum": 1,
-        "viewPath": null,
-        "keepAlive": false,
-        "isShow": true,
-        "childMenus": [
-          {
-            "name": "新增",
-            "router": null,
-            "perms": "pet:info:add",
-            "type": 2,
-            "icon": null,
-            "orderNum": 1,
-            "viewPath": null,
-            "keepAlive": false,
-            "isShow": true,
-            "childMenus": []
-          }
-        ]
-      },
-      {
-        "name": "健康记录",
-        "router": null,
-        "perms": "pet:health:page",
-        "type": 2,
-        "icon": null,
-        "orderNum": 2,
-        "viewPath": null,
-        "keepAlive": false,
-        "isShow": true,
-        "childMenus": []
-      },
-      {
-        "name": "植物档案",
-        "router": "/maoyu/plant",
-        "perms": null,
-        "type": 1,
-        "icon": "icon-app",
-        "orderNum": 3,
-        "viewPath": null,
-        "keepAlive": false,
-        "isShow": true,
-        "childMenus": [
-          {
-            "name": "新增",
-            "router": null,
-            "perms": "plant:info:add",
-            "type": 2,
-            "icon": null,
-            "orderNum": 1,
-            "viewPath": null,
-            "keepAlive": false,
-            "isShow": true,
-            "childMenus": []
-          }
-        ]
-      },
-      {
-        "name": "植物品种库",
-        "router": "/maoyu/species",
-        "perms": null,
-        "type": 1,
-        "icon": "icon-app",
-        "orderNum": 4,
-        "viewPath": null,
-        "keepAlive": false,
-        "isShow": true,
-        "childMenus": [
-          {
-            "name": "新增",
-            "router": null,
-            "perms": "plant:species:add",
-            "type": 2,
-            "icon": null,
-            "orderNum": 1,
-            "viewPath": null,
-            "keepAlive": false,
-            "isShow": true,
-            "childMenus": []
-          }
-        ]
       }
     ]
   }

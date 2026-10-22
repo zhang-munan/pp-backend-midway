@@ -8,7 +8,7 @@ services:
     environment:
       COOL_DATA_PATH: /app/cool-data
     expose:
-      - "8001"
+      - "8301"
     volumes:
       - /opt/apps/mao-yu-ye/uploads:/app/cool-data/upload
     networks:
