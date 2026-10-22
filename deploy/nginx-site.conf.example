@@ -1,0 +1,74 @@
+# 宿主机 Nginx 的站点配置示例。三个应用共用 example.com，以路径区分。
+server {
+    listen 80;
+    server_name example.com www.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name example.com www.example.com;
+
+    ssl_certificate     /etc/nginx/ssl/example.com_bundle.crt;
+    ssl_certificate_key /etc/nginx/ssl/example.com.key;
+
+    # 统一的后端 API 入口：/maoyu_api/* -> 管理端容器的 /api/* -> maoyu-backend。
+    location = /maoyu_api {
+        return 301 /maoyu_api/;
+    }
+
+    location /maoyu_api/ {
+        proxy_pass http://127.0.0.1:8101/api/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # WebSocket 入口：/maoyu_socket/* -> 管理端容器的 /socket/* -> maoyu-backend。
+    location = /maoyu_socket {
+        return 301 /maoyu_socket/;
+    }
+
+    location /maoyu_socket/ {
+        proxy_pass http://127.0.0.1:8101/socket/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 3600s;
+    }
+
+    # 管理后台：/maoyu_admin/* -> 管理端容器的静态文件。
+    location = /maoyu_admin {
+        return 301 /maoyu_admin/;
+    }
+
+    location /maoyu_admin/ {
+        proxy_pass http://127.0.0.1:8101/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # 手机 H5：/maoyu_h5/* -> H5 容器的静态文件。
+    location = /maoyu_h5 {
+        return 301 /maoyu_h5/;
+    }
+
+    location /maoyu_h5/ {
+        proxy_pass http://127.0.0.1:8102/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /send/uploads/ {
+        alias /opt/apps/mao-yu-ye/uploads/;
+    }
+}

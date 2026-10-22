@@ -1,0 +1,290 @@
+[
+  {
+    "name": "系统管理",
+    "router": "/sys",
+    "perms": null,
+    "type": 0,
+    "icon": "icon-set",
+    "orderNum": 2,
+    "viewPath": null,
+    "keepAlive": true,
+    "isShow": true,
+    "childMenus": [
+      {
+        "name": "权限管理",
+        "router": null,
+        "perms": null,
+        "type": 0,
+        "icon": "icon-auth",
+        "orderNum": 1,
+        "viewPath": null,
+        "keepAlive": false,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "菜单列表",
+            "router": "/sys/menu",
+            "perms": null,
+            "type": 1,
+            "icon": "icon-menu",
+            "orderNum": 2,
+            "viewPath": "modules/base/views/menu/index.vue",
+            "keepAlive": true,
+            "isShow": true,
+            "childMenus": [
+              {
+                "name": "参数",
+                "router": "/test/aa",
+                "perms": null,
+                "type": 1,
+                "icon": "icon-goods",
+                "orderNum": 0,
+                "viewPath": "modules/base/views/info.vue",
+                "keepAlive": true,
+                "isShow": true,
+                "childMenus": []
+              }
+            ]
+          },
+          {
+            "name": "用户列表",
+            "router": "/sys/user",
+            "perms": null,
+            "type": 1,
+            "icon": "icon-user",
+            "orderNum": 0,
+            "viewPath": "modules/base/views/user/index.vue",
+            "keepAlive": true,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "任务管理",
+        "router": null,
+        "perms": null,
+        "type": 0,
+        "icon": "icon-activity",
+        "orderNum": 9,
+        "viewPath": null,
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "任务列表",
+            "router": "/task/list",
+            "perms": null,
+            "type": 1,
+            "icon": "icon-menu",
+            "orderNum": 0,
+            "viewPath": "modules/task/views/list.vue",
+            "keepAlive": true,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "数据管理",
+    "router": null,
+    "perms": null,
+    "type": 0,
+    "icon": "icon-data",
+    "orderNum": 7,
+    "viewPath": null,
+    "keepAlive": true,
+    "isShow": true,
+    "childMenus": [
+      {
+        "name": "字典管理",
+        "router": "/dict/list",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-dict",
+        "orderNum": 3,
+        "viewPath": "modules/dict/views/list.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": []
+      },
+      {
+        "name": "数据回收站",
+        "router": "/recycle/data",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-delete",
+        "orderNum": 6,
+        "viewPath": "modules/recycle/views/data.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": []
+      },
+      {
+        "name": "文件管理",
+        "router": "/upload/list",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-log",
+        "orderNum": 5,
+        "viewPath": "modules/space/views/list.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": []
+      }
+    ]
+  },
+  {
+    "name": "用户管理",
+    "router": null,
+    "perms": null,
+    "type": 0,
+    "icon": "icon-user",
+    "orderNum": 11,
+    "viewPath": null,
+    "keepAlive": true,
+    "isShow": true,
+    "childMenus": [
+      {
+        "name": "用户列表",
+        "router": "/user/list",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-menu",
+        "orderNum": 1,
+        "viewPath": "modules/user/views/list.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": []
+      }
+    ]
+  },
+  {
+    "name": "扩展管理",
+    "router": null,
+    "perms": null,
+    "type": 0,
+    "icon": "icon-favor",
+    "orderNum": 8,
+    "viewPath": null,
+    "keepAlive": true,
+    "isShow": true,
+    "childMenus": [
+      {
+        "tenantId": null,
+        "name": "插件列表",
+        "router": "/helper/plugins",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-list",
+        "orderNum": 1,
+        "viewPath": "modules/helper/views/plugins.vue",
+        "keepAlive": true,
+        "isShow": true,
+        "childMenus": []
+      }
+    ]
+  },
+  {
+    "name": "毛与叶业务",
+    "router": "/maoyu",
+    "perms": null,
+    "type": 0,
+    "icon": "icon-app",
+    "orderNum": 1,
+    "viewPath": null,
+    "keepAlive": false,
+    "isShow": true,
+    "childMenus": [
+      {
+        "name": "宠物档案",
+        "router": "/maoyu/pet",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-app",
+        "orderNum": 1,
+        "viewPath": null,
+        "keepAlive": false,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "新增",
+            "router": null,
+            "perms": "pet:info:add",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "健康记录",
+        "router": null,
+        "perms": "pet:health:page",
+        "type": 2,
+        "icon": null,
+        "orderNum": 2,
+        "viewPath": null,
+        "keepAlive": false,
+        "isShow": true,
+        "childMenus": []
+      },
+      {
+        "name": "植物档案",
+        "router": "/maoyu/plant",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-app",
+        "orderNum": 3,
+        "viewPath": null,
+        "keepAlive": false,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "新增",
+            "router": null,
+            "perms": "plant:info:add",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      },
+      {
+        "name": "植物品种库",
+        "router": "/maoyu/species",
+        "perms": null,
+        "type": 1,
+        "icon": "icon-app",
+        "orderNum": 4,
+        "viewPath": null,
+        "keepAlive": false,
+        "isShow": true,
+        "childMenus": [
+          {
+            "name": "新增",
+            "router": null,
+            "perms": "plant:species:add",
+            "type": 2,
+            "icon": null,
+            "orderNum": 1,
+            "viewPath": null,
+            "keepAlive": false,
+            "isShow": true,
+            "childMenus": []
+          }
+        ]
+      }
+    ]
+  }
+]
