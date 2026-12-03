@@ -80,6 +80,9 @@ CREATE TABLE IF NOT EXISTS `plant_guide` (`id` int NOT NULL AUTO_INCREMENT COMME
 -- product_info
 CREATE TABLE IF NOT EXISTS `product_info` (`id` int NOT NULL AUTO_INCREMENT COMMENT 'ID', `createTime` varchar(255) NOT NULL COMMENT '创建时间', `updateTime` varchar(255) NOT NULL COMMENT '更新时间', `tenantId` int NULL COMMENT '租户ID', `name` varchar(100) NOT NULL COMMENT '套餐名称', `subtitle` varchar(200) NULL COMMENT '副标题/宣传语', `planType` int NOT NULL COMMENT '套餐类型' DEFAULT '0', `durationDays` int NOT NULL COMMENT '会员天数（终身卡忽略）' DEFAULT '30', `tagContent` varchar(30) NULL COMMENT '角标内容', `tagBackgroundColor` varchar(20) NULL COMMENT '角标背景色', `description` text NULL COMMENT '套餐描述', `originalPrice` bigint UNSIGNED NOT NULL COMMENT '原价（分）' DEFAULT '0', `sellPrice` bigint UNSIGNED NOT NULL COMMENT '售价（分）' DEFAULT '0', `firstPrice` bigint UNSIGNED NOT NULL COMMENT '首年优惠价（分，仅年卡、0 表示无优惠）' DEFAULT '0', `status` int NOT NULL COMMENT '状态' DEFAULT '1', `sortOrder` int NOT NULL COMMENT '排序' DEFAULT '0', INDEX `IDX_4ad8031b45b887df54e1839109` (`createTime`), INDEX `IDX_30f07def2a979b7112028a7ee9` (`updateTime`), INDEX `IDX_ec7c3e177ade46c00494984d39` (`tenantId`), PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- user_upload
+CREATE TABLE IF NOT EXISTS `user_upload` (`id` int NOT NULL AUTO_INCREMENT COMMENT 'ID', `createTime` varchar(255) NOT NULL COMMENT '创建时间', `updateTime` varchar(255) NOT NULL COMMENT '更新时间', `tenantId` int NULL COMMENT '租户ID', `userId` int NOT NULL COMMENT '用户ID', `objectKey` varchar(200) NOT NULL COMMENT '存储对象键', `url` varchar(500) NULL COMMENT '上传完成后写入访问地址', `sizeBytes` int NOT NULL COMMENT '文件字节数', `mimeType` varchar(40) NOT NULL COMMENT '文件 MIME 类型', `purpose` varchar(24) NOT NULL COMMENT '业务用途' DEFAULT 'general', `storage` varchar(40) NOT NULL COMMENT '存储类型', INDEX `IDX_aa226c933fad78d388a013d4b0` (`createTime`), INDEX `IDX_7f6a594cf9693387a22f7ff27a` (`updateTime`), INDEX `IDX_3cef6d6bf7c3b7708f5c7947e7` (`tenantId`), UNIQUE INDEX `idx_user_upload_object` (`objectKey`), INDEX `idx_user_upload_owner` (`userId`), PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- ========== 已有表的新增与变更 ==========
 -- pet_health
 CALL maoyu_add_column('pet_health', 'closed', '`closed` int NOT NULL COMMENT ''提醒已被后续记录接替'' DEFAULT ''0''');
@@ -102,6 +105,8 @@ CALL maoyu_add_column('plant_care', 'height', '`height` decimal(6,1) NULL COMMEN
 CALL maoyu_add_column('plant_care', 'milestone', '`milestone` varchar(20) NULL COMMENT ''成长里程碑（新叶/开花/长高/换盆）''');
 
 -- plant_info
+CALL maoyu_add_column('plant_info', 'waterRemindTime', '`waterRemindTime` varchar(5) NULL');
+CALL maoyu_add_column('plant_info', 'waterOverdueRemind', '`waterOverdueRemind` int NOT NULL DEFAULT 1');
 CALL maoyu_add_column('plant_info', 'speciesId', '`speciesId` int NULL COMMENT ''品种库ID''');
 CALL maoyu_add_column('plant_info', 'autoSeason', '`autoSeason` int NOT NULL COMMENT ''按季节自动调整浇水周期'' DEFAULT ''1''');
 CALL maoyu_add_column('plant_info', 'nextFertilizeDate', '`nextFertilizeDate` varchar(255) NULL COMMENT ''下次施肥日期（自动计算）''');

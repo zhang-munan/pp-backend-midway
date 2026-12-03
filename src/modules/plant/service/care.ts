@@ -219,13 +219,16 @@ export class PlantCareService {
     if (!plant) throw new CoolCommException('植物不存在');
     const day = data.occurDate || today();
     if (!isDate(day) || day > today()) throw new CoolCommException('日期无效');
-    if (type === 3 && !data.photo) throw new CoolCommException('请上传照片');
     const height =
       data.height === undefined || data.height === null || data.height === '' ? null : Number(data.height);
     if (height !== null && (!Number.isFinite(height) || height <= 0 || height > 2000)) {
       throw new CoolCommException('请填写有效的植株高度（cm）');
     }
     const milestone = MILESTONES.includes(data.milestone) ? data.milestone : null;
+    const remark = String(data.remark || '').trim().slice(0, 500);
+    if (type === 3 && !data.photo && height === null && !milestone && !remark) {
+      throw new CoolCommException('请添加一项成长内容');
+    }
     const record = await this.plantCareEntity.save({
       userId,
       plantId: plant.id,
@@ -234,7 +237,7 @@ export class PlantCareService {
       photo: data.photo ? String(data.photo).slice(0, 500) : null,
       height: height === null ? null : Math.round(height * 10) / 10,
       milestone: milestone || (type === 2 ? '换盆' : null),
-      remark: data.remark ? String(data.remark).slice(0, 500) : null,
+      remark: remark || null,
     });
     if (type === 1 && (!plant.lastFertilizeDate || day >= plant.lastFertilizeDate)) {
       plant.lastFertilizeDate = day;
@@ -425,7 +428,7 @@ export class PlantCareService {
         where: { plantId: plant.id },
         order: { occurDate: 'ASC', id: 'ASC' },
       })
-    ).filter(r => r.photo || r.height || r.milestone);
+    ).filter(r => r.type === 3 || r.photo || r.height || r.milestone);
     const heights = list.filter(r => Number(r.height) > 0);
     const first = heights[0];
     const last = heights[heights.length - 1];

@@ -9,6 +9,7 @@ import { UserInfoEntity } from '../entity/info';
 import { UserSmsService } from './sms';
 import { UserWxService } from './wx';
 import { CareDataService } from '../../care/service/data';
+import { AppUploadService } from './upload';
 
 /**
  * 用户信息
@@ -29,6 +30,9 @@ export class UserInfoService extends BaseService {
 
   @Inject()
   careDataService: CareDataService;
+
+  @Inject()
+  appUploadService: AppUploadService;
 
   /**
    * 绑定小程序手机号
@@ -97,16 +101,15 @@ export class UserInfoService extends BaseService {
         ? { description: param.description.trim().slice(0, 100) }
         : {}),
     };
-    try {
-      // 修改了头像要重新处理
-      if (data.avatarUrl && info.avatarUrl != data.avatarUrl) {
-        const file = await this.pluginService.getInstance('upload');
-        data.avatarUrl = await file.downAndUpload(
-          data.avatarUrl,
-          uuid() + '.png'
-        );
+    if (data.avatarUrl && info.avatarUrl !== data.avatarUrl) {
+      const uploaded = await this.appUploadService.isOwnedUpload(id, data.avatarUrl);
+      if (!uploaded) {
+        try {
+          const file = await this.pluginService.getInstance('upload');
+          data.avatarUrl = await file.downAndUpload(data.avatarUrl, uuid() + '.png');
+        } catch (err) {}
       }
-    } catch (err) {}
+    }
     try {
       return await this.userInfoEntity.update({ id }, data);
     } catch (err) {

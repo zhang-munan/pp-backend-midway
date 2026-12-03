@@ -170,7 +170,9 @@ export class PetInfoService {
       birthday: body.birthday || null,
       arriveDate: body.arriveDate || null,
       gender: [0, 1, 2].includes(Number(body.gender)) ? Number(body.gender) : 0,
-      neutered: Number(body.neutered) === 1 ? 1 : 0,
+      neutered: body.neutered != null && [0, 1, 2].includes(Number(body.neutered))
+        ? Number(body.neutered)
+        : 2,
       description:
         body.description !== undefined
           ? String(body.description || '').slice(0, 1000)

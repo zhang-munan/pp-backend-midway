@@ -1,5 +1,7 @@
 logs/
 .env.production
+.env.local
+.env.development
 cache/
 npm-debug.log
 yarn-error.log

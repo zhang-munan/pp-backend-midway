@@ -17,6 +17,8 @@ import { PlantInfoService } from '../../src/modules/plant/service/info';
 import { PlantGuideService } from '../../src/modules/plant/service/guide';
 import { PetInfoService, humanAge } from '../../src/modules/pet/service/info';
 import { PetHealthService } from '../../src/modules/pet/service/health';
+import { AppPetHealthController } from '../../src/modules/pet/controller/app/health';
+import { transformRequestObjectByType } from '@midwayjs/core';
 import { addDays, today } from '../../src/comm/date';
 
 function setup() {
@@ -95,15 +97,19 @@ test('growth summary reports days at home, height gain and new leaves', async ()
     { id: 2, type: 0, occurDate: addDays(today(), -60) },
     { id: 3, type: 3, occurDate: addDays(today(), -20), photo: 'b.jpg', milestone: '新叶' },
     { id: 4, type: 3, occurDate: today(), photo: 'c.jpg', height: 45 },
+    { id: 5, type: 3, occurDate: today(), remark: '新叶颜色变深了' },
   ]);
   const result: any = await service.growth(8, 1);
   expect(result.summary).toBe('到家 90 天，长高了 15cm，新长了 1 片叶');
   expect(result.photos.map((r: any) => r.id)).toEqual([4, 3, 1]);
+  expect(result.records.map((r: any) => r.id)).toEqual([5, 4, 3, 1]);
 });
 
-test('photo records need a photo and a sane height', async () => {
-  const { service, plants } = setup();
+test('growth records accept a text-only entry and reject empty entries or invalid heights', async () => {
+  const { service, plants, care } = setup();
   plants.findOneBy.mockResolvedValue({ id: 1 });
+  await service.addCare(8, { plantId: 1, type: 3, remark: '新叶颜色变深了' });
+  expect(care.save).toHaveBeenCalledWith(expect.objectContaining({ type: 3, photo: null, remark: '新叶颜色变深了' }));
   await expect(service.addCare(8, { plantId: 1, type: 3 })).rejects.toThrow();
   await expect(service.addCare(8, { plantId: 1, type: 3, photo: 'a.jpg', height: -2 })).rejects.toThrow();
   await expect(service.addCare(8, { plantId: 1, type: 9 })).rejects.toThrow();
@@ -178,6 +184,23 @@ test('pet create derives ownership from authentication and ignores submitted ide
   expect(save.mock.calls[0][0]).not.toHaveProperty('id');
 });
 
+test.each([0, 1, 2])('pet profile preserves neutering state %s on create and update', async neutered => {
+  const service = new PetInfoService();
+  const save = jest.fn(async value => value);
+  service.petInfoEntity = { save, findOneBy: jest.fn(async () => ({ id: 5, userId: 8 })) } as any;
+  service.memberService = { assertBenefit: jest.fn() } as any;
+  const profile = { name: '咪咪', species: 0, neutered };
+  expect(await service.add(8, profile)).toMatchObject({ neutered });
+  expect(await service.update(8, { ...profile, id: 5 })).toMatchObject({ neutered });
+});
+
+test('omitting optional neutering state saves unknown', async () => {
+  const service = new PetInfoService();
+  service.petInfoEntity = { save: jest.fn(async value => value) } as any;
+  service.memberService = { assertBenefit: jest.fn() } as any;
+  expect(await service.add(8, { name: '咪咪', species: 0 })).toMatchObject({ neutered: 2 });
+});
+
 test('pet update cannot write an unowned record', async () => {
   const service = new PetInfoService();
   const save = jest.fn(), findOneBy = jest.fn(async () => null);
@@ -210,6 +233,22 @@ test('health record of another user is rejected', async () => {
   service.petHealthEntity = { save: jest.fn() } as any;
   await expect(service.addRecord(8, { petId: 5, type: 0, itemName: '猫三联', occurDate: '2026-01-01' })).rejects.toThrow();
   expect(service.petHealthEntity.save).not.toHaveBeenCalled();
+});
+
+test.each([undefined, '', ' ', '0', '2'])('health list query preserves optional type %s through HTTP conversion', async rawType => {
+  const service = new PetHealthService();
+  const rows = [{ id: 1, type: 0 }, { id: 2, type: 2 }];
+  service.petInfoEntity = { findOneBy: jest.fn(async () => ({ id: 5, userId: 8 })) } as any;
+  service.petHealthEntity = {
+    find: jest.fn(async ({ where }) => rows.filter(r => where.type === undefined || r.type === where.type)),
+  } as any;
+  const controller = new AppPetHealthController();
+  controller.ctx = { user: { id: 8 } };
+  controller.petHealthService = service;
+  const queryType = Reflect.getMetadata('design:paramtypes', AppPetHealthController.prototype, 'listByPet')[1];
+  const type = transformRequestObjectByType(rawType, queryType);
+  const result: any = await controller.listByPet(5, type);
+  expect(result.map(r => r.id)).toEqual(rawType === '0' ? [1] : rawType === '2' ? [2] : [1, 2]);
 });
 
 test('a newer vaccine record closes the previous reminder of the same chain', async () => {

@@ -34,6 +34,12 @@ export class PlantInfoEntity extends BaseEntity {
   @Column({ comment: '按季节自动调整浇水周期', dict: ['关闭', '开启'], default: 1 })
   autoSeason: number;
 
+  @Column({ comment: '单株浇水提醒时间 HH:mm，空值沿用账户设置', type: 'varchar', length: 5, nullable: true })
+  waterRemindTime: string;
+
+  @Column({ comment: '逾期后继续提醒浇水', default: 1 })
+  waterOverdueRemind: number;
+
   @Column({ comment: '上次浇水日期', nullable: true })
   lastWaterDate: string;
 

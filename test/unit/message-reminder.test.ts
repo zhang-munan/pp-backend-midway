@@ -119,6 +119,19 @@ test('daily run waits for each user remind time and pushes one summary per user'
   expect(pushes[0]).toMatchObject({ userId: 1, title: '今天有2项照顾待办', content: '大白、小绿', page: '/package-user/notifications' });
 });
 
+test('plant-specific times override account defaults and overdue reminders can be disabled', async () => {
+  const plants = [
+    { id: 1, userId: 1, name: '大白', nextWaterDate: DATE, waterRemindTime: '14:30', waterOverdueRemind: 0 },
+    { id: 2, userId: 1, name: '小绿', nextWaterDate: addDays(DATE, -1), waterOverdueRemind: 0 },
+    { id: 3, userId: 1, name: '阿福', nextWaterDate: DATE },
+  ];
+  const { service, created } = reminder({ plants });
+  expect(await service.runDaily(at('09:00'))).toBe(1);
+  expect(created.map(m => m.bizId)).toEqual([3]);
+  expect(await service.runDaily(at('14:30'))).toBe(1);
+  expect(created.map(m => m.bizId)).toEqual([3, 1]);
+});
+
 test('re-running the daily job does not remind twice', async () => {
   const plants = [{ id: 1, userId: 1, name: '大白', nextWaterDate: DATE, fertilizeCycleDays: 0, status: 0 }];
   const existing = new Set<string>();

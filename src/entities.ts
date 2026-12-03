@@ -1,50 +1,51 @@
 // 自动生成的文件，请勿手动修改
 import * as entity0 from './modules/user/entity/wx';
-import * as entity1 from './modules/user/entity/info';
-import * as entity2 from './modules/user/entity/address';
-import * as entity3 from './modules/task/entity/log';
-import * as entity4 from './modules/task/entity/info';
-import * as entity5 from './modules/space/entity/type';
-import * as entity6 from './modules/space/entity/info';
-import * as entity7 from './modules/recycle/entity/data';
-import * as entity8 from './modules/plugin/entity/info';
-import * as entity9 from './modules/plant/entity/species';
-import * as entity10 from './modules/plant/entity/info';
-import * as entity11 from './modules/plant/entity/guide';
-import * as entity12 from './modules/plant/entity/disease';
-import * as entity13 from './modules/plant/entity/care';
-import * as entity14 from './modules/pet/entity/info';
-import * as entity15 from './modules/pet/entity/health';
-import * as entity16 from './modules/pet/entity/dose';
-import * as entity17 from './modules/order/entity/product';
-import * as entity18 from './modules/order/entity/info';
-import * as entity19 from './modules/message/entity/subscribe';
-import * as entity20 from './modules/message/entity/snooze';
-import * as entity21 from './modules/message/entity/setting';
-import * as entity22 from './modules/message/entity/info';
-import * as entity23 from './modules/member/entity/log';
-import * as entity24 from './modules/member/entity/info';
-import * as entity25 from './modules/mall/entity/sku';
-import * as entity26 from './modules/mall/entity/order';
-import * as entity27 from './modules/mall/entity/merchant';
-import * as entity28 from './modules/feedback/entity/info';
-import * as entity29 from './modules/family/entity/member';
-import * as entity30 from './modules/dict/entity/type';
-import * as entity31 from './modules/dict/entity/info';
-import * as entity32 from './modules/base/entity/base';
-import * as entity33 from './modules/base/entity/sys/user_role';
-import * as entity34 from './modules/base/entity/sys/user';
-import * as entity35 from './modules/base/entity/sys/role_menu';
-import * as entity36 from './modules/base/entity/sys/role_department';
-import * as entity37 from './modules/base/entity/sys/role';
-import * as entity38 from './modules/base/entity/sys/param';
-import * as entity39 from './modules/base/entity/sys/menu';
-import * as entity40 from './modules/base/entity/sys/log';
-import * as entity41 from './modules/base/entity/sys/department';
-import * as entity42 from './modules/base/entity/sys/conf';
-import * as entity43 from './modules/ai/entity/usage';
-import * as entity44 from './modules/ai/entity/message';
-import * as entity45 from './modules/ai/entity/conversation';
+import * as entity1 from './modules/user/entity/upload';
+import * as entity2 from './modules/user/entity/info';
+import * as entity3 from './modules/user/entity/address';
+import * as entity4 from './modules/task/entity/log';
+import * as entity5 from './modules/task/entity/info';
+import * as entity6 from './modules/space/entity/type';
+import * as entity7 from './modules/space/entity/info';
+import * as entity8 from './modules/recycle/entity/data';
+import * as entity9 from './modules/plugin/entity/info';
+import * as entity10 from './modules/plant/entity/species';
+import * as entity11 from './modules/plant/entity/info';
+import * as entity12 from './modules/plant/entity/guide';
+import * as entity13 from './modules/plant/entity/disease';
+import * as entity14 from './modules/plant/entity/care';
+import * as entity15 from './modules/pet/entity/info';
+import * as entity16 from './modules/pet/entity/health';
+import * as entity17 from './modules/pet/entity/dose';
+import * as entity18 from './modules/order/entity/product';
+import * as entity19 from './modules/order/entity/info';
+import * as entity20 from './modules/message/entity/subscribe';
+import * as entity21 from './modules/message/entity/snooze';
+import * as entity22 from './modules/message/entity/setting';
+import * as entity23 from './modules/message/entity/info';
+import * as entity24 from './modules/member/entity/log';
+import * as entity25 from './modules/member/entity/info';
+import * as entity26 from './modules/mall/entity/sku';
+import * as entity27 from './modules/mall/entity/order';
+import * as entity28 from './modules/mall/entity/merchant';
+import * as entity29 from './modules/feedback/entity/info';
+import * as entity30 from './modules/family/entity/member';
+import * as entity31 from './modules/dict/entity/type';
+import * as entity32 from './modules/dict/entity/info';
+import * as entity33 from './modules/base/entity/base';
+import * as entity34 from './modules/base/entity/sys/user_role';
+import * as entity35 from './modules/base/entity/sys/user';
+import * as entity36 from './modules/base/entity/sys/role_menu';
+import * as entity37 from './modules/base/entity/sys/role_department';
+import * as entity38 from './modules/base/entity/sys/role';
+import * as entity39 from './modules/base/entity/sys/param';
+import * as entity40 from './modules/base/entity/sys/menu';
+import * as entity41 from './modules/base/entity/sys/log';
+import * as entity42 from './modules/base/entity/sys/department';
+import * as entity43 from './modules/base/entity/sys/conf';
+import * as entity44 from './modules/ai/entity/usage';
+import * as entity45 from './modules/ai/entity/message';
+import * as entity46 from './modules/ai/entity/conversation';
 export const entities = [
   ...Object.values(entity0),
   ...Object.values(entity1),
@@ -92,4 +93,5 @@ export const entities = [
   ...Object.values(entity43),
   ...Object.values(entity44),
   ...Object.values(entity45),
+  ...Object.values(entity46),
 ];

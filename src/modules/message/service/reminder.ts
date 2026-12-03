@@ -58,7 +58,7 @@ export class ReminderService {
     const items = [
       ...(await this.healthItems(date, pick)),
       ...(await this.plantItems(date, pick)),
-    ].filter(item => pick(item.draft.userId).remindTime <= hhmm);
+    ].filter(item => (item.time || pick(item.draft.userId).remindTime) <= hhmm);
     return this.deliver(items, true);
   }
 
@@ -214,12 +214,18 @@ export class ReminderService {
         bizType: 'plant',
         bizId: plant.id,
       };
-      if (setting.water && plant.nextWaterDate && plant.nextWaterDate <= date) {
+      if (
+        setting.water &&
+        plant.nextWaterDate &&
+        plant.nextWaterDate <= date &&
+        (plant.nextWaterDate === date || plant.waterOverdueRemind !== 0)
+      ) {
         const overdue = diffDays(date, plant.nextWaterDate);
         items.push({
           templateKey: 'care',
           name: plant.name,
           date,
+          time: plant.waterRemindTime || undefined,
           draft: {
             ...base,
             category: 'water',

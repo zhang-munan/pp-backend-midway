@@ -48,8 +48,13 @@ export class CareExportService {
   pluginService: PluginService;
 
   /** 组装工作簿，返回各 sheet 行数；供测试与导出共用 */
-  async build(userId: number, body: { scope?: string; range?: string; contents?: string[] } = {}) {
+  async build(userId: number, body: { scope?: string; range?: string; contents?: string[]; targetId?: number } = {}) {
     const scope = ['all', 'pet', 'plant'].includes(body.scope) ? body.scope : 'all';
+    const targetId = body.targetId == null ? undefined : Number(body.targetId);
+    if (targetId !== undefined && (scope === 'all' || !Number.isSafeInteger(targetId) || targetId <= 0)) {
+      throw new CoolCommException('无效的导出档案');
+    }
+    const profileWhere = targetId ? { userId, id: targetId } : { userId };
     const contents = (Array.isArray(body.contents) ? body.contents : EXPORT_CONTENTS).filter(c => EXPORT_CONTENTS.includes(c));
     if (!contents.length) throw new CoolCommException('请至少选择一项导出内容');
     const since = RANGES[body.range] ? addDays(today(), -RANGES[body.range]) : null;
@@ -57,13 +62,14 @@ export class CareExportService {
     const withPets = scope !== 'plant';
     const withPlants = scope !== 'pet';
     const [pets, plants]: [PetInfoEntity[], PlantInfoEntity[]] = await Promise.all([
-      withPets ? this.petInfoEntity.find({ where: { userId }, order: { id: 'ASC' } }) : [],
-      withPlants ? this.plantInfoEntity.find({ where: { userId }, order: { id: 'ASC' } }) : [],
+      withPets ? this.petInfoEntity.find({ where: profileWhere, order: { id: 'ASC' } }) : [],
+      withPlants ? this.plantInfoEntity.find({ where: profileWhere, order: { id: 'ASC' } }) : [],
     ]);
+    if (targetId && !pets.length && !plants.length) throw new CoolCommException('档案不存在');
     const needRecords = contents.some(c => c !== 'profile');
     const [health, care]: [PetHealthEntity[], PlantCareEntity[]] = await Promise.all([
-      withPets && needRecords ? this.petHealthEntity.find({ where: { userId, ...dateWhere }, order: { occurDate: 'ASC', id: 'ASC' } }) : [],
-      withPlants && needRecords ? this.plantCareEntity.find({ where: { userId, ...dateWhere }, order: { occurDate: 'ASC', id: 'ASC' } }) : [],
+      withPets && needRecords ? this.petHealthEntity.find({ where: { userId, ...dateWhere, ...(targetId ? { petId: targetId } : {}) }, order: { occurDate: 'ASC', id: 'ASC' } }) : [],
+      withPlants && needRecords ? this.plantCareEntity.find({ where: { userId, ...dateWhere, ...(targetId ? { plantId: targetId } : {}) }, order: { occurDate: 'ASC', id: 'ASC' } }) : [],
     ]);
     const petName = new Map<number, string>(pets.map(p => [p.id, p.name]));
     const plantName = new Map<number, string>(plants.map(p => [p.id, p.name]));
@@ -221,7 +227,7 @@ export class CareExportService {
     return { workbook, counts };
   }
 
-  async exportXlsx(userId: number, body: { scope?: string; range?: string; contents?: string[] } = {}) {
+  async exportXlsx(userId: number, body: { scope?: string; range?: string; contents?: string[]; targetId?: number } = {}) {
     const { workbook, counts } = await this.build(userId, body);
     const file = path.join(os.tmpdir(), `maoyu-export-${userId}-${Date.now()}.xlsx`);
     try {

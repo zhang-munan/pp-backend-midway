@@ -7,7 +7,7 @@
 
 1. 备份生产库：`mysqldump --single-transaction --routines maoyu > maoyu-before-upgrade.sql`。
 2. 依次执行 `deploy/sql` 下的三个脚本（均可重复执行）：
-   1. `schema.sql`：新建 19 张表，给 `pet_info`、`pet_health`、`plant_info`、`plant_care`、`plant_species` 补列与索引。
+   1. `schema.sql`：新建业务表（含图片用量所需的 `user_upload`），给 `pet_info`、`pet_health`、`plant_info`、`plant_care`、`plant_species` 补列与索引。
    2. `seed.sql`：系统参数、会员套餐、品种库、通用攻略、病害急救的初始数据，已存在的数据不覆盖。
    3. `menu_business.sql`：替换管理端业务菜单（运营中心、交易与会员、用户管理、宠物档案、植物档案、AI 助手、商城二期）。
 3. 执行完菜单脚本后，到管理端「系统管理 → 角色列表」给非超管角色重新勾选业务菜单；脚本会删除旧业务菜单及其角色关联。
@@ -74,8 +74,9 @@ node scripts/build-menu.mjs                          # → src/modules/base/menu
 
 ### 上传（upload-oss / cos 等）
 
-- 数据导出通过上传插件的 `uploadWithKey` 写入 `maoyu/export/`。本地存储内置支持；换成云存储插件时需确认该插件实现了 `uploadWithKey`。
-- 云存储模式下小程序直传对象存储，需要把 bucket 域名加入小程序 `uploadFile` 合法域名。
+- 用户端图片先经业务 API 接收，再由上传插件的 `uploadWithKey` 写到 `maoyu/users/` 下的用户目录。数据导出仍写入 `maoyu/export/`。启用云存储插件时需确认其支持 `uploadWithKey`，并允许写入该路径。
+- 单图上限为 20 MiB。宿主机 `/maoyu_api/` 和管理端容器 `/api/` 的 Nginx 都应配置 `client_max_body_size 21m`，为 multipart 请求预留空间。升级时需更新现有站点配置并发布新版管理端镜像。
+- 已有图片继续通过原地址读取。空间用量从新上传开始计入 `user_upload`。旧文件回填需先核对实际大小，并验证归属后再计入。
 
 ### 系统参数（`seed.sql` 已写入默认值，在「系统管理 → 参数配置」修改）
 
@@ -92,7 +93,7 @@ node scripts/build-menu.mjs                          # → src/modules/base/menu
 
 - 开发管理 → 服务器域名：
   - `request`：`https://<域名>`。
-  - `uploadFile`：`https://<域名>`，以及对象存储 bucket 域名。
+  - `uploadFile`：`https://<域名>`。
   - `downloadFile`：对象存储（或 `https://<域名>`）域名。数据导出下载 xlsx、年度报告海报绘制网络图片都依赖它。
 - 订阅消息：在公共模板库选择「养护提醒」和「用药提醒」两类模板，ID 填入环境变量；关键词顺序与第二节映射保持一致。
 - 用户隐私保护指引：声明手机号、相册/相机（宠物与植物照片、AI 识别）、剪贴板（家庭邀请码）。

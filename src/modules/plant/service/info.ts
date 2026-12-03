@@ -77,6 +77,10 @@ export class PlantInfoService {
     if (status === 0 && plant.status !== 0) {
       await this.memberService.assertBenefit(userId, 'plantCount');
     }
+    const waterRemindTime = body.waterRemindTime === undefined ? plant.waterRemindTime : body.waterRemindTime;
+    if (waterRemindTime != null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(waterRemindTime)) {
+      throw new CoolCommException('浇水提醒时间无效');
+    }
     const speciesName = body.speciesName ?? plant.speciesName ?? null;
     if (speciesName !== plant.speciesName) {
       plant.speciesId = speciesName
@@ -91,6 +95,8 @@ export class PlantInfoService {
       location: Number(body.location ?? plant.location) || 0,
       arriveDate: body.arriveDate ?? plant.arriveDate ?? null,
       waterCycleDays: cycle,
+      waterRemindTime,
+      waterOverdueRemind: body.waterOverdueRemind === undefined ? plant.waterOverdueRemind ?? 1 : Number(body.waterOverdueRemind) ? 1 : 0,
       fertilizeCycleDays: fertilize,
       autoSeason:
         body.autoSeason === undefined ? plant.autoSeason ?? 1 : Number(body.autoSeason) ? 1 : 0,

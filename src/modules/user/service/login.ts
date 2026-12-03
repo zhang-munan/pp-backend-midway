@@ -11,6 +11,7 @@ import { UserSmsService } from './sms';
 import { v1 as uuid } from 'uuid';
 import * as md5 from 'md5';
 import { PluginService } from '../../plugin/service/info';
+import { UserAccountService } from './account';
 
 /**
  * 登录
@@ -38,6 +39,8 @@ export class UserLoginService extends BaseService {
   @Inject()
   userSmsService: UserSmsService;
 
+  @Inject()
+  userAccountService: UserAccountService;
 
   /**
    * 发送手机验证码
@@ -49,6 +52,8 @@ export class UserLoginService extends BaseService {
     if (!/^1[3-9]\d{9}$/.test(phone || '')) {
       throw new CoolCommException('请输入正确的手机号');
     }
+    // 固定验证码模式不需要图片验证，也不产生短信发送或缓存操作。
+    if (!this.userSmsService.usesRealCode()) return;
     // 1、检查图片验证码  2、发送短信验证码
     const check = await this.baseSysLoginService.captchaCheck(captchaId, code);
     if (!check) {
@@ -81,40 +86,10 @@ export class UserLoginService extends BaseService {
    * @param encryptedData
    * @param iv
    */
-  async miniPhone(code, encryptedData, iv, promotionCode?: string) {
-    const wxPhone = await this.userWxService.miniPhone(code, encryptedData, iv);
-    if (wxPhone?.phone) {
-      let user: any = await this.userInfoEntity.findOneBy({
-        phone: Equal(wxPhone.phone),
-      });
-      const unionid = wxPhone.unionid || wxPhone.openid || wxPhone.phone;
-      if (!user) {
-        user = {
-          phone: wxPhone.phone,
-          unionid,
-          loginType: 0,
-          nickName: wxPhone.phone.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2'),
-        };
-        const result: any = await this.userInfoEntity.insert(user);
-        user.id = result.identifiers?.[0]?.id;
-      } else if (!user.unionid || user.unionid === user.phone) {
-        await this.userInfoEntity.update(user.id, {
-          unionid,
-          loginType: 0,
-        });
-        user.unionid = unionid;
-      }
-      await this.saveWxInfo(
-        {
-          openid: wxPhone.openid,
-          unionid,
-        },
-        0
-      );
-            return this.token({ id: user.id });
-    } else {
-      throw new CoolCommException('获得手机号失败，请检查配置');
-    }
+  async miniPhone(code, encryptedData?, iv?, promotionCode?: string, phoneCode?: string) {
+    const wxPhone = await this.userWxService.miniPhone(code, encryptedData, iv, phoneCode);
+    const user = await this.userAccountService.loginMiniPhone(wxPhone);
+    return this.token({ id: user.id });
   }
 
   /**
@@ -220,6 +195,11 @@ export class UserLoginService extends BaseService {
     let wxInfo: any = await this.userWxEntity.findOneBy(find);
     if (wxInfo) {
       wxUserInfo.id = wxInfo.id;
+      // 合并账号后保留 openid 到主账号的映射，避免公众号再次登录创建分身。
+      if (wxInfo.unionid && wxInfo.unionid !== wxUserInfo.unionid) {
+        const owner = await this.userInfoEntity.findOneBy({ unionid: wxInfo.unionid });
+        if (owner) wxUserInfo.unionid = owner.unionid;
+      }
     }
     return this.userWxEntity.save({
       ...wxUserInfo,
@@ -247,7 +227,7 @@ export class UserLoginService extends BaseService {
   }
 
   /**
-   * 小程序静默登录。code 只用于识别微信身份，不请求用户资料或手机号授权。
+   * 仅允许已绑定手机号的小程序账号恢复登录，首次登录必须走手机号授权。
    */
   async miniCode(code: string) {
     const session: any = await this.userWxService.miniSession(code);
@@ -255,16 +235,9 @@ export class UserLoginService extends BaseService {
       throw new CoolCommException(session?.errmsg || '微信登录失败');
     }
 
-    const unionid = session.unionid || session.openid;
-    let user: any = await this.userInfoEntity.findOneBy({ unionid });
-    if (!user) {
-      user = await this.userInfoEntity.save({
-        unionid,
-        nickName: '微信用户',
-        loginType: 0,
-      });
-    }
-    await this.saveWxInfo({ openid: session.openid, unionid }, 0);
+    const user = await this.userAccountService.findWechatUser(this.userInfoEntity.manager, session);
+    if (!user?.phone) throw new CoolCommException('请先授权微信手机号后登录');
+    await this.saveWxInfo({ openid: session.openid, unionid: user.unionid }, 0);
     return this.token({ id: user.id });
   }
 
@@ -280,8 +253,8 @@ export class UserLoginService extends BaseService {
   ) {
     const valid = await this.userSmsService.checkCode(phone, smsCode);
     if (!valid) throw new CoolCommException('验证码错误');
-    const result = await this.bindPhoneToUser(userId, phone);
-        return result.token;
+    const user = await this.userAccountService.bindPhone(userId, phone);
+    return this.token({ id: user.id });
   }
 
   /** 为当前用户绑定微信授权手机号。 */
@@ -290,49 +263,14 @@ export class UserLoginService extends BaseService {
     code: string,
     encryptedData: string,
     iv: string,
-    promotionCode?: string
+    promotionCode?: string,
+    phoneCode?: string
   ) {
-    const wxPhone = await this.userWxService.miniPhone(code, encryptedData, iv);
+    const wxPhone = await this.userWxService.miniPhone(code, encryptedData, iv, phoneCode);
     if (!wxPhone?.phone)
       throw new CoolCommException('获得手机号失败，请检查配置');
-    const result = await this.bindPhoneToUser(userId, wxPhone.phone);
-        return result.token;
-  }
-
-  private async bindPhoneToUser(userId: number, phone: string) {
-    const current: any = await this.userInfoEntity.findOneBy({
-      id: Equal(userId),
-    });
-    if (!current) throw new CoolCommException('用户不存在');
-
-    const phoneOwner: any = await this.userInfoEntity.findOneBy({
-      phone: Equal(phone),
-    });
-    if (!phoneOwner || phoneOwner.id === current.id) {
-      await this.userInfoEntity.update(current.id, { phone });
-      return {
-        userId: current.id,
-        token: await this.token({ id: current.id }),
-      };
-    }
-
-    // 兼容改版前“手机号即账号”的用户：切换回旧 userId，避免会话和订单丢失。
-    if (phoneOwner.unionid === phone) {
-      // unionid 有唯一索引，必须在同一事务中先释放临时用户的微信身份再迁移。
-      await this.userInfoEntity.manager.transaction(async manager => {
-        await manager.update(UserInfoEntity, current.id, { unionid: null });
-        await manager.update(UserInfoEntity, phoneOwner.id, {
-          unionid: current.unionid,
-          loginType: 0,
-        });
-      });
-      return {
-        userId: phoneOwner.id,
-        token: await this.token({ id: phoneOwner.id }),
-      };
-    }
-
-    throw new CoolCommException('该手机号已绑定其他微信账号');
+    const user = await this.userAccountService.bindPhone(userId, wxPhone.phone);
+    return this.token({ id: user.id });
   }
 
   /**
@@ -377,6 +315,7 @@ export class UserLoginService extends BaseService {
       const userInfo = await this.userInfoEntity.findOneBy({
         id: info['id'],
       });
+      if (!userInfo || userInfo.status !== 1) throw new Error('账号已失效');
       return this.token({ id: userInfo.id });
     } catch (e) {
       throw new CoolCommException(
@@ -425,6 +364,7 @@ export class UserLoginService extends BaseService {
   async generateToken(info, isRefresh = false) {
     const { expire, refreshExpire, secret } = this.jwtConfig;
     const user = await this.userInfoEntity.findOneBy({ id: Equal(info.id) });
+    if (!user || user.status !== 1) throw new CoolCommException('账号已被禁用或注销');
     const tokenInfo = {
       isRefresh,
       ...info,

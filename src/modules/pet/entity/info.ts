@@ -31,7 +31,7 @@ export class PetInfoEntity extends BaseEntity {
   @Column({ comment: '到家日', nullable: true })
   arriveDate: string;
 
-  @Column({ comment: '绝育状态', dict: ['未绝育', '已绝育'], default: 0 })
+  @Column({ comment: '绝育状态', dict: ['未绝育', '已绝育', '未知'], default: 0 })
   neutered: number;
 
   @Column({ comment: '简介', type: 'text', nullable: true })

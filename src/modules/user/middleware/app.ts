@@ -5,6 +5,9 @@ import * as jwt from 'jsonwebtoken';
 import * as _ from 'lodash';
 import { CoolCommException, CoolUrlTagData, TagTypes } from '@cool-midway/core';
 import { Utils } from '../../../comm/utils';
+import { InjectEntityModel } from '@midwayjs/typeorm';
+import { Repository } from 'typeorm';
+import { UserInfoEntity } from '../entity/info';
 
 /**
  * 用户
@@ -27,6 +30,9 @@ export class UserMiddleware implements IMiddleware<Context, NextFunction> {
 
   @Inject()
   utils: Utils;
+
+  @InjectEntityModel(UserInfoEntity)
+  userInfoEntity: Repository<UserInfoEntity>;
 
   @Init()
   async init() {
@@ -54,7 +60,11 @@ export class UserMiddleware implements IMiddleware<Context, NextFunction> {
           await next();
           return;
         } else {
-          if (!ctx.user) {
+          const activeUser = ctx.user?.id
+            ? await this.userInfoEntity.findOneBy({ id: ctx.user.id, status: 1 })
+            : null;
+          if (!activeUser) {
+            ctx.user = null;
             ctx.status = 401;
             throw new CoolCommException('登录失效~');
           }

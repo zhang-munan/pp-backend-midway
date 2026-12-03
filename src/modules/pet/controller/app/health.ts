@@ -51,7 +51,8 @@ export class AppPetHealthController extends BaseController {
   @Get('/listByPet', { summary: '按宠物查记录' })
   async listByPet(
     @Query('petId') petId: number,
-    @Query('type') type: number
+    // 保留空参数，避免框架按 Number 把 type= 转成疫苗类型 0。
+    @Query('type') type: string
   ) {
     return this.ok(
       await this.petHealthService.listByPet(this.ctx.user.id, petId, type)

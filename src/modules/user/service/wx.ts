@@ -452,19 +452,42 @@ export class UserWxService extends BaseService {
    * @param code
    * @param encryptedData
    * @param iv
+   * @param phoneCode 手机号授权回调的 code，与登录 code 分开传递
    */
-  async miniPhone(code, encryptedData, iv) {
+  async miniPhone(code: string, encryptedData?: string, iv?: string, phoneCode?: string) {
+    if (!code || (!phoneCode && (!encryptedData || !iv))) {
+      throw new CoolCommException('请先授权微信手机号');
+    }
     const session = await this.miniSession(code);
-    if (session.errcode) {
+    if (!session || session.errcode || !session.openid) {
       throw new CoolCommException('获取手机号失败，请刷新重试');
     }
-    const result = await this.miniDecryptData(
-      encryptedData,
-      iv,
-      session.session_key
-    );
+    let result: any;
+    if (phoneCode) {
+      // 手机号授权 code 与 uni.login 的 code 不同，交给微信服务端换取手机号。
+      const app = await this.getMiniApp();
+      const client = app.getClient();
+      const data = { code: phoneCode };
+      const response = typeof client.postJson === 'function'
+        ? await client.postJson('/wxa/business/getuserphonenumber', data)
+        : await client.post('/wxa/business/getuserphonenumber', { json: data });
+      const body = this.unwrapWxResponse(response);
+      if (body.errcode) throw new CoolCommException(body.errmsg || '微信手机号授权失败');
+      if (!body.phone_info) throw new CoolCommException('手机号授权已失效，请重新授权');
+      result = body.phone_info;
+    } else {
+      // 兼容尚未升级的客户端；新客户端只使用 phoneCode。
+      result = await this.miniDecryptData(encryptedData, iv, session.session_key);
+    }
+    if (String(result?.countryCode || '86') !== '86') {
+      throw new CoolCommException('请使用中国大陆手机号');
+    }
+    const phone = result?.purePhoneNumber || result?.phoneNumber;
+    if (!/^1[3-9]\d{9}$/.test(phone || '')) {
+      throw new CoolCommException('未获取到有效手机号，请重新授权');
+    }
     return {
-      phone: result.phoneNumber,
+      phone,
       openid: session['openid'],
       unionid: session['unionid'],
     };

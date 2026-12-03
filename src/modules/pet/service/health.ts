@@ -185,10 +185,10 @@ export class PetHealthService {
   /**
    * 按宠物获取健康记录（可按类型过滤）
    */
-  async listByPet(userId: number, petId: number, type?: number) {
+  async listByPet(userId: number, petId: number, type?: number | string) {
     const pet = await this.readablePet(petId, userId);
     const where: any = { petId: pet.id };
-    if (type !== undefined && type !== null && String(type) !== '' && Number(type) >= 0) {
+    if (type !== undefined && type !== null && String(type).trim() !== '' && Number(type) >= 0) {
       where.type = Number(type);
     }
     const list = await this.petHealthEntity.find({
@@ -598,7 +598,7 @@ export class PetHealthService {
         breed: pet.breed,
         gender: ['未知', '男孩', '女孩'][pet.gender] || '未知',
         birthday: pet.birthday,
-        neutered: pet.neutered === 1,
+        neutered: pet.neutered === 2 ? null : pet.neutered === 1,
         avatar: pet.avatar,
       },
       vaccines: records.filter(r => r.type === 0).map(row),

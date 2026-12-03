@@ -18,6 +18,8 @@ export default () => {
     order: 0,
     // 短信
     sms: {
+      // 仅显式 False（忽略大小写）启用固定验证码 9999；未配置时使用真实验证码流程。
+      useRealCode: process.env.SMS_USE_REAL_CODE?.trim().toLowerCase() !== 'false',
       // 验证码有效期，单位秒
       timeout: 60 * 3,
     },

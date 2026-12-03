@@ -9,6 +9,7 @@ import { Body, Get, Inject, Post, Query } from '@midwayjs/core';
 import { UserLoginService } from '../../service/login';
 import { UserWxService } from '../../service/wx';
 import { BaseSysLoginService } from '../../../base/service/sys/login';
+import { UserSmsService } from '../../service/sms';
 
 /**
  * 登录
@@ -28,6 +29,15 @@ export class AppUserLoginController extends BaseController {
   @Inject()
   baseSysLoginService: BaseSysLoginService;
 
+  @Inject()
+  userSmsService: UserSmsService;
+
+  @CoolTag(TagTypes.IGNORE_TOKEN)
+  @Get('/smsConfig', { summary: '短信验证码模式' })
+  async smsConfig() {
+    return this.ok({ useRealCode: this.userSmsService.usesRealCode() });
+  }
+
   @CoolTag(TagTypes.IGNORE_TOKEN)
   @Post('/mini', { summary: '小程序登录' })
   async mini(@Body() body) {
@@ -36,7 +46,7 @@ export class AppUserLoginController extends BaseController {
   }
 
   @CoolTag(TagTypes.IGNORE_TOKEN)
-  @Post('/miniCode', { summary: '小程序静默登录' })
+  @Post('/miniCode', { summary: '已绑定手机号的小程序账号恢复登录' })
   async miniCode(@Body('code') code: string) {
     return this.ok(await this.userLoginService.miniCode(code));
   }
@@ -90,15 +100,16 @@ export class AppUserLoginController extends BaseController {
   }
 
   @CoolTag(TagTypes.IGNORE_TOKEN)
-  @Post('/miniPhone', { summary: '绑定小程序手机号' })
+  @Post('/miniPhone', { summary: '小程序手机号授权登录' })
   async miniPhone(@Body() body) {
-    const { code, encryptedData, iv, promotionCode } = body;
+    const { code, encryptedData, iv, promotionCode, phoneCode } = body;
     return this.ok(
       await this.userLoginService.miniPhone(
         code,
         encryptedData,
         iv,
-        promotionCode
+        promotionCode,
+        phoneCode
       )
     );
   }
@@ -121,14 +132,15 @@ export class AppUserLoginController extends BaseController {
 
   @Post('/bindMiniPhone', { summary: '绑定小程序手机号' })
   async bindMiniPhone(@Body() body) {
-    const { code, encryptedData, iv, promotionCode } = body;
+    const { code, encryptedData, iv, promotionCode, phoneCode } = body;
     return this.ok(
       await this.userLoginService.bindMiniPhone(
         this.ctx.user.id,
         code,
         encryptedData,
         iv,
-        promotionCode
+        promotionCode,
+        phoneCode
       )
     );
   }

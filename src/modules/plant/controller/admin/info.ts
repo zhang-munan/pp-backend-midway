@@ -139,16 +139,27 @@ export class AppPlantSpeciesController extends BaseController {
 
   @CoolTag(TagTypes.IGNORE_TOKEN)
   @Get('/search', { summary: '品种搜索' })
-  async search(@Query('keyword') keyword: string) {
+  async search(@Query('keyword') keyword: string, @Query('page') page?: string) {
     const qb = this.plantSpeciesEntity
       .createQueryBuilder('s')
       .where('s.status = 1');
     if (keyword) {
-      qb.andWhere('(s.name LIKE :kw OR s.alias LIKE :kw)', { kw: `%${keyword}%` }).take(20);
-    } else {
-      qb.orderBy('s.difficulty', 'ASC').addOrderBy('s.id', 'ASC').take(50);
+      qb.andWhere('(s.name LIKE :kw OR s.alias LIKE :kw)', { kw: `%${keyword}%` });
     }
-    return this.ok(await qb.getMany());
+    if (page === undefined) {
+      if (!keyword) qb.orderBy('s.difficulty', 'ASC').addOrderBy('s.id', 'ASC');
+      return this.ok(await qb.take(keyword ? 20 : 50).getMany());
+    }
+
+    const pageSize = 24;
+    const pageNumber = Math.max(1, Math.min(10000, Math.trunc(Number(page)) || 1));
+    const [list, total] = await qb
+      .orderBy('s.difficulty', 'ASC')
+      .addOrderBy('s.id', 'ASC')
+      .skip((pageNumber - 1) * pageSize)
+      .take(pageSize)
+      .getManyAndCount();
+    return this.ok({ list, total });
   }
 }
 

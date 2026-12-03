@@ -10,11 +10,11 @@ export default {
     dataSource: {
       default: {
         type: 'mysql',
-        host: process.env.MYSQL_HOST || '127.0.0.1',
-        port: Number(process.env.MYSQL_PORT || 3306),
-        username: process.env.MYSQL_USER || 'maoyu',
-        password: process.env.MYSQL_PASSWORD || 'maoyu_dev',
-        database: process.env.MYSQL_DATABASE || 'maoyu',
+        host: process.env.MYSQL_HOST || process.env.DB_HOST || '127.0.0.1',
+        port: Number(process.env.MYSQL_PORT || process.env.DB_PORT || 3306),
+        username: process.env.MYSQL_USER || process.env.DB_USERNAME || 'maoyu',
+        password: process.env.MYSQL_PASSWORD || process.env.DB_PASSWORD || 'maoyu_dev',
+        database: process.env.MYSQL_DATABASE || process.env.DB_DATABASE || 'maoyu',
         timezone: '+08:00',
         // 自动建表：脚手架阶段开启，方便实体变更直接同步；线上部署务必关闭
         synchronize: true,

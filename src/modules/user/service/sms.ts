@@ -1,10 +1,11 @@
-import { Provide, Config, Inject, InjectClient, Logger } from '@midwayjs/core';
+import { Provide, Config, InjectClient, Logger } from '@midwayjs/core';
 import { BaseService, CoolCommException } from '@cool-midway/core';
 import { CachingFactory, MidwayCache } from '@midwayjs/cache-manager';
 import { randomInt } from 'crypto';
 import { ILogger } from '@midwayjs/logger';
 
 const PHONE_REGEXP = /^1[3-9]\d{9}$/;
+const FIXED_SMS_CODE = '9999';
 
 /**
  * 用户短信验证码服务（脚手架精简版）
@@ -23,6 +24,11 @@ export class UserSmsService extends BaseService {
   @Logger()
   logger: ILogger;
 
+  /** 前端只读取模式；验证码是否有效始终由后端判断。 */
+  usesRealCode(): boolean {
+    return this.config?.useRealCode !== false;
+  }
+
   /**
    * 发送验证码
    * @param phone 手机号
@@ -31,6 +37,7 @@ export class UserSmsService extends BaseService {
     if (!PHONE_REGEXP.test(phone)) {
       throw new CoolCommException('手机号格式不正确');
     }
+    if (!this.usesRealCode()) return;
     // 限流：60 秒内只允许发一次
     const limitKey = `sms:limit:${phone}`;
     if (await this.midwayCache.get(limitKey)) {
@@ -52,6 +59,15 @@ export class UserSmsService extends BaseService {
    * @param code 验证码
    */
   async checkCode(phone: string, code: string) {
+    if (!PHONE_REGEXP.test(phone)) {
+      throw new CoolCommException('手机号格式不正确');
+    }
+    if (!this.usesRealCode()) {
+      if (code !== FIXED_SMS_CODE) {
+        throw new CoolCommException('验证码错误');
+      }
+      return true;
+    }
     const cacheCode = await this.midwayCache.get(`sms:code:${phone}`);
     if (!cacheCode || cacheCode !== code) {
       throw new CoolCommException('验证码错误或已过期');

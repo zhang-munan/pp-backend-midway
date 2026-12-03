@@ -126,27 +126,21 @@ export class CoolPlugin extends BasePluginHook implements BaseUpload {
   async uploadWithKey(filePath: any, key: any) {
     const { domain } = this.pluginInfo.config;
     const basePath = pUploadPath();
-    const dateDir = moment().format('YYYYMMDD');
-
     // 验证key安全性
     const safeKey = this.sanitizePath(key);
-
-    const data = fs.readFileSync(filePath);
-
-    // 构建目标路径
-    const targetPath = path.join(basePath, dateDir, safeKey);
+    // 用户上传按对象键定位，其他调用方继续使用日期目录。
+    const relative = safeKey.startsWith(`maoyu${path.sep}users${path.sep}`)
+      ? safeKey
+      : path.join(moment().format('YYYYMMDD'), safeKey);
+    const targetPath = path.join(basePath, relative);
     const dirPath = path.dirname(targetPath);
 
     // 验证最终路径
     this.validateTargetPath(targetPath, basePath);
 
-    // 如果文件夹不存在则创建
-    if (!fs.existsSync(dirPath)) {
-      fs.mkdirSync(dirPath, { recursive: true });
-    }
-
-    fs.writeFileSync(targetPath, data);
-    return `${domain}${PUBLIC_UPLOAD_PREFIX}/${dateDir}/${safeKey}`;
+    await fs.promises.mkdir(dirPath, { recursive: true });
+    await fs.promises.copyFile(filePath, targetPath);
+    return `${domain}${PUBLIC_UPLOAD_PREFIX}/${relative.split(path.sep).join('/')}`;
   }
 
   /**

@@ -9,17 +9,17 @@ import {
 } from '@cool-midway/core';
 import { Context } from '@midwayjs/koa';
 import { BaseSysParamService } from '../../service/sys/param';
-import { PluginService } from '../../../plugin/service/info';
+import { AppUploadService } from '../../../user/service/upload';
 
 /**
- * 不需要登录的后台接口
+ * App 通用接口，参数和实体信息可匿名访问，上传和用量需要登录。
  */
 @CoolUrlTag()
 @Provide()
 @CoolController()
 export class BaseAppCommController extends BaseController {
   @Inject()
-  pluginService: PluginService;
+  appUploadService: AppUploadService;
 
   @Inject()
   ctx: Context;
@@ -55,18 +55,35 @@ export class BaseAppCommController extends BaseController {
   /**
    * 文件上传
    */
-  @Post('/upload', { summary: '文件上传' })
+  @Post('/upload', { summary: '上传用户图片' })
   async upload() {
-    const file = await this.pluginService.getInstance('upload');
-    return this.ok(await file.upload(this.ctx));
+    try {
+      const files = this.ctx.files;
+      const file = files?.[0];
+      if (files?.length !== 1 || file?.fieldName !== 'file' || typeof file.data !== 'string') {
+        return this.fail('请选择一张图片上传');
+      }
+      const url = await this.appUploadService.upload(
+        this.ctx.user?.id,
+        file.data,
+        this.ctx.fields?.purpose
+      );
+      return this.ok(url);
+    } finally {
+      await this.ctx.cleanupRequestFiles?.();
+    }
   }
 
   /**
-   * 文件上传模式，本地或者云存储
+   * 旧客户端通过此接口判断是否将文件发给业务 API。
    */
   @Get('/uploadMode', { summary: '文件上传模式' })
   async uploadMode() {
-    const file = await this.pluginService.getInstance('upload');
-    return this.ok(await file.getMode());
+    return this.ok({ mode: 'local', type: 'local' });
+  }
+
+  @Get('/uploadUsage', { summary: '当前用户的图片空间用量' })
+  async uploadUsage() {
+    return this.ok(await this.appUploadService.usage(this.ctx.user?.id));
   }
 }

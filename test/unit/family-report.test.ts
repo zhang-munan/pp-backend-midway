@@ -159,4 +159,9 @@ test('export workbook follows scope and contents', async () => {
   expect(service.plantInfoEntity.find).toHaveBeenCalledTimes(1);
   expect((service.petHealthEntity.find as jest.Mock).mock.calls[1][0].where.occurDate).toBeDefined();
   await expect(service.build(8, { contents: ['nothing'] })).rejects.toThrow('请至少选择一项导出内容');
+  const singlePlant = await service.build(8, { scope: 'plant', targetId: 2 });
+  expect(singlePlant.counts).toEqual({ 植物档案: 1, 养护与生长: 1, 照片: 0 });
+  expect(service.plantInfoEntity.find).toHaveBeenLastCalledWith(expect.objectContaining({ where: { userId: 8, id: 2 } }));
+  expect(service.plantCareEntity.find).toHaveBeenLastCalledWith(expect.objectContaining({ where: { userId: 8, plantId: 2 } }));
+  await expect(service.build(8, { targetId: 2 })).rejects.toThrow('无效的导出档案');
 });
