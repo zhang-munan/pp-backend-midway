@@ -98,7 +98,7 @@ export class OrderInfoService extends BaseService {
   ) {
     const platform = String(params.platform || '').toLowerCase().slice(0, 20) || null;
     if (platform === 'ios' && !(await this.iosPayEnabled())) {
-      throw new CoolCommException('根据苹果平台规定，iOS 端暂不支持购买会员');
+      throw new CoolCommException('毛与叶暂未开放 iOS 会员购买');
     }
     const product = await this.productInfoEntity.findOneBy({
       id: Equal(params.productId),
