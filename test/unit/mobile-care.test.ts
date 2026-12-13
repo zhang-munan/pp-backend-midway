@@ -17,9 +17,19 @@ import { PlantInfoService } from '../../src/modules/plant/service/info';
 import { PlantGuideService } from '../../src/modules/plant/service/guide';
 import { PetInfoService, humanAge } from '../../src/modules/pet/service/info';
 import { PetHealthService } from '../../src/modules/pet/service/health';
+import petConfig from '../../src/modules/pet/config';
 import { AppPetHealthController } from '../../src/modules/pet/controller/app/health';
 import { transformRequestObjectByType } from '@midwayjs/core';
 import { addDays, today } from '../../src/comm/date';
+
+test('daily presets offer active play for cats and walks for dogs', () => {
+  const service = new PetHealthService();
+  service.petConfig = petConfig();
+  const common = ['喂食', '洗澡', '美容', '剪指甲', '陪伴'];
+  expect(service.presets(0).daily).toEqual([...common, '逗猫']);
+  expect(service.presets(1).daily).toEqual([...common, '遛狗']);
+  expect(service.presets(2).daily).toEqual(common);
+});
 
 function setup() {
   const service = new PlantCareService();

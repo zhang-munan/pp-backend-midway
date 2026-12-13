@@ -3,8 +3,7 @@
 SET NAMES utf8mb4;
 START TRANSACTION;
 
--- 系统参数（协议、AI 使用说明、iOS 支付开关）（5 条）
-INSERT IGNORE INTO `base_sys_param` (`keyName`, `name`, `data`, `dataType`, `remark`, `createTime`, `updateTime`) VALUES ('iosPayEnabled', 'iOS 允许购买会员', 'false', 0, '苹果虚拟支付政策限制，默认关闭；改为 true 后 iOS 端显示购买入口', NOW(), NOW());
+-- 系统参数（协议、AI 使用说明）（4 条）
 INSERT IGNORE INTO `base_sys_param` (`keyName`, `name`, `data`, `dataType`, `remark`, `createTime`, `updateTime`) VALUES ('userAgreement', '用户协议', '<h3>毛与叶用户协议</h3><p>请在管理后台「参数配置」中维护正式协议内容。</p>', 1, NULL, NOW(), NOW());
 INSERT IGNORE INTO `base_sys_param` (`keyName`, `name`, `data`, `dataType`, `remark`, `createTime`, `updateTime`) VALUES ('privacyPolicy', '隐私政策', '<h3>毛与叶隐私政策</h3><p>请在管理后台「参数配置」中维护正式隐私政策内容。</p>', 1, NULL, NOW(), NOW());
 INSERT IGNORE INTO `base_sys_param` (`keyName`, `name`, `data`, `dataType`, `remark`, `createTime`, `updateTime`) VALUES ('plusAgreement', 'Plus 会员服务协议', '<h3>毛与叶 Plus 会员服务协议</h3><p>会员为一次性购买，不自动续费。月卡、年卡自支付成功起生效，在有效期末尾顺延；终身卡长期有效。核心记录与提醒功能永久免费。如需退款，可在「购买记录」中提交申请，审核通过后原路退回并收回对应会员时长。</p>', 1, NULL, NOW(), NOW());

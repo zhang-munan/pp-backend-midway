@@ -11,7 +11,7 @@
    2. `seed.sql`：系统参数、会员套餐、品种库、通用攻略、病害急救的初始数据，已存在的数据不覆盖。
    3. `menu_business.sql`：替换管理端业务菜单（运营中心、交易与会员、用户管理、宠物档案、植物档案、AI 助手、商城二期）。
 3. 执行完菜单脚本后，到管理端「系统管理 → 角色列表」给非超管角色重新勾选业务菜单；脚本会删除旧业务菜单及其角色关联。
-4. 发布后端镜像，确认启动日志无 `QueryFailedError`；访问 `https://<域名>/maoyu_api/app/base/comm/param?key=iosPayEnabled` 返回 `code: 1000`，说明服务与种子参数都已就绪。
+4. 发布后端镜像，确认启动日志无 `QueryFailedError`，访问 `https://<域名>/maoyu_api/app/base/comm/param?key=plusAgreement` 返回 `code: 1000`，说明服务与种子参数都已就绪。
 5. 发布管理端镜像（构建前见第五节），用超管登录，确认首页是「数据看板」。
 6. 小程序上传体验版，按第七节走完联调，再提交审核。
 
@@ -82,7 +82,6 @@ node scripts/build-menu.mjs                          # → src/modules/base/menu
 
 | key | 说明 |
 | --- | --- |
-| `iosPayEnabled` | 默认关闭。关闭时 iOS 隐藏购买入口，只展示权益说明 |
 | `userAgreement` / `privacyPolicy` | 用户协议、隐私政策正文，上线前替换为法务定稿 |
 | `plusAgreement` | 会员服务协议，购买页勾选 |
 | `aiNotice` | AI 助手免责提示 |
@@ -140,7 +139,7 @@ node scripts/build-menu.mjs                          # → src/modules/base/menu
 补充验证：
 
 - 家庭共享：A 邀请 B，B 接受后只能查看 A 共享的档案，任何写操作都返回无权限；A 移除 B 后 B 立即看不到。
-- iOS：`iosPayEnabled` 关闭时 iPhone 上看不到购买按钮；打开后可以正常支付。
+- 在 iPhone 和安卓微信小程序分别验证会员开通、取消和继续支付。新订单的平台标识为 `mp-weixin`，旧的 `iosPayEnabled` 参数不再控制购买。当前实现使用普通 JSAPI，会员商品正式发布前须核对[小程序虚拟支付接入要求](https://mp.weixin.qq.com/cgi-bin/announce?action=getannouncement&announce_id=11772091560sL6TW&lang=zh_CN)。
 - 注销：「账号设置 → 注销」后档案、记录、消息、AI 会话被删除，用户匿名为「已注销-00{id}」；订单作为交易凭证保留。同一微信再次登录是全新账号。
 
 ## 八、已知限制

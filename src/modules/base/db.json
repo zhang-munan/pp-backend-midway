@@ -1,13 +1,6 @@
 {
   "base_sys_param": [
       {
-          "keyName": "iosPayEnabled",
-          "name": "iOS 允许购买会员",
-          "data": "false",
-          "dataType": 0,
-          "remark": "苹果虚拟支付政策限制，默认关闭；改为 true 后 iOS 端显示购买入口"
-      },
-      {
           "keyName": "userAgreement",
           "name": "用户协议",
           "data": "<h3>毛与叶用户协议</h3><p>请在管理后台「参数配置」中维护正式协议内容。</p>",

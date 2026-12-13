@@ -54,11 +54,11 @@ const base = read('base/db.json');
 const order = read('order/db.json');
 const plant = read('plant/db.json');
 
-const BUSINESS_PARAMS = ['iosPayEnabled', 'userAgreement', 'privacyPolicy', 'plusAgreement', 'aiNotice'];
+const BUSINESS_PARAMS = ['userAgreement', 'privacyPolicy', 'plusAgreement', 'aiNotice'];
 const params = base.base_sys_param.filter(p => BUSINESS_PARAMS.includes(p.keyName));
 
 const sections = [
-  ['系统参数（协议、AI 使用说明、iOS 支付开关）', insertUnique('base_sys_param', params)],
+  ['系统参数（协议、AI 使用说明）', insertUnique('base_sys_param', params)],
   ['会员套餐', insertMissing('product_info', order.product_info, row => [['name', row.name]])],
   [
     '品种库（已存在的品种只补齐施肥周期与学名）',

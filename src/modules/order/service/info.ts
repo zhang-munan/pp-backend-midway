@@ -9,7 +9,6 @@ import { ProductInfoEntity } from '../entity/product';
 import { ProductInfoService } from './product';
 import { PluginService } from '../../plugin/service/info';
 import { UserWxService } from '../../user/service/wx';
-import { BaseSysParamService } from '../../base/service/sys/param';
 import {
   MEMBER_LOG_TYPE,
   MemberChange,
@@ -18,7 +17,6 @@ import {
 } from '../../member/service/info';
 import { MessageService } from '../../message/service/info';
 import { now } from '../../../comm/date';
-import { isTrue } from '../../../comm/value';
 
 /** 支付方式 */
 export const PAY_METHOD = {
@@ -68,9 +66,6 @@ export class OrderInfoService extends BaseService {
   userWxService: UserWxService;
 
   @Inject()
-  baseSysParamService: BaseSysParamService;
-
-  @Inject()
   messageService: MessageService;
 
   @Config('module.order.timeoutMinutes')
@@ -97,9 +92,6 @@ export class OrderInfoService extends BaseService {
     params: { productId: number; platform?: string; clientIp?: string }
   ) {
     const platform = String(params.platform || '').toLowerCase().slice(0, 20) || null;
-    if (platform === 'ios' && !(await this.iosPayEnabled())) {
-      throw new CoolCommException('毛与叶暂未开放 iOS 会员购买');
-    }
     const product = await this.productInfoEntity.findOneBy({
       id: Equal(params.productId),
       status: Equal(1),
@@ -150,10 +142,6 @@ export class OrderInfoService extends BaseService {
         clientIp: params.clientIp || null,
       })
     );
-  }
-
-  async iosPayEnabled() {
-    return isTrue(await this.baseSysParamService.dataByKey('iosPayEnabled'));
   }
 
   /**

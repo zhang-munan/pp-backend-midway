@@ -20,11 +20,10 @@ jest.mock('@cool-midway/core', () => {
 });
 jest.mock('../../src/modules/plugin/service/info', () => ({ PluginService: class {} }));
 jest.mock('../../src/modules/user/service/wx', () => ({ UserWxService: class {} }));
-jest.mock('../../src/modules/base/service/sys/param', () => ({ BaseSysParamService: class {} }));
 import { MemberService, MEMBER_LOG_TYPE } from '../../src/modules/member/service/info';
 import { PLUS_REQUIRED_CODE } from '../../src/modules/member/exception';
 import { ProductInfoService } from '../../src/modules/order/service/product';
-import { ORDER_STATUS, OrderInfoService } from '../../src/modules/order/service/info';
+import { ORDER_STATUS, OrderInfoService, PAY_METHOD } from '../../src/modules/order/service/info';
 import { addDaysTime, nowTime } from '../../src/comm/date';
 
 function memberWith(record: any) {
@@ -147,10 +146,35 @@ test('payment notify with a mismatched amount is rejected', async () => {
   expect(grant).not.toHaveBeenCalled();
 });
 
-test('iOS purchases are refused unless enabled by the system parameter', async () => {
-  const { service } = orderService(1);
-  service.baseSysParamService = { dataByKey: jest.fn(async () => 'false') } as any;
-  service.productInfoEntity = { findOneBy: jest.fn() } as any;
-  await expect(service.createOrder(7, { productId: 1, platform: 'iOS' })).rejects.toThrow('iOS');
-  expect(service.productInfoEntity.findOneBy).not.toHaveBeenCalled();
+test.each(['mp-weixin', 'iOS', 'android'])('%s membership orders use the same WeChat JSAPI flow', async platform => {
+  const { service, grant } = orderService(1);
+  service.timeoutMinutes = 30;
+  service.productInfoEntity = {
+    findOneBy: async () => ({ id: 1, name: '年卡', planType: 1, sellPrice: 2500, firstPrice: 1500 }),
+  } as any;
+  service.memberService.status = jest.fn().mockResolvedValue({ isLifetime: false, firstYearUsed: false });
+  service.productInfoService = new ProductInfoService();
+  Object.assign(service.orderInfoEntity, {
+    findOne: async () => null, countBy: async () => 0,
+    create: (data: any) => data,
+    save: async (data: any) => ({ ...data, id: 3, createTime: nowTime() }),
+    update: jest.fn(),
+  });
+  const order = await service.createOrder(7, { productId: 1, platform });
+  expect(order).toMatchObject({ payAmount: 1500, platform: platform.toLowerCase(), status: ORDER_STATUS.PENDING });
+  (service.orderInfoEntity.findOneBy as jest.Mock).mockResolvedValue(order);
+  const signed = { timeStamp: '1234567890', nonceStr: 'nonce', package: 'prepay_id=test', signType: 'RSA', paySign: 'signed' };
+  const transactions_jsapi = jest.fn().mockResolvedValue({ data: signed });
+  service.pluginService = { getInstance: async () => ({
+    getConfig: async () => ({ appid: 'wx-test', mchid: 'merchant' }),
+    getInstance: async () => ({ transactions_jsapi }),
+  }) } as any;
+  service.userWxService = { miniSession: jest.fn().mockResolvedValue({ openid: 'payer' }) } as any;
+  const payment = await service.pay(7, order.id, PAY_METHOD.WECHAT, {}, { code: 'login-code' });
+  expect(service.userWxService.miniSession).toHaveBeenCalledWith('login-code');
+  expect(transactions_jsapi).toHaveBeenCalledWith(expect.objectContaining({
+    out_trade_no: order.orderNo, payer: { openid: 'payer' }, amount: { total: 1500, currency: 'CNY' },
+  }));
+  expect(payment).toMatchObject(signed);
+  expect(grant).not.toHaveBeenCalled();
 });

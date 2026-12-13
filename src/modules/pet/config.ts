@@ -39,7 +39,7 @@ export default () => {
       daily: {
         common: ['喂食', '洗澡', '美容', '剪指甲', '陪伴'],
         狗: ['遛狗'],
-        猫: ['铲屎'],
+        猫: ['逗猫'],
       },
       medicationFrequencies: [
         { name: '每日1次', times: ['09:00'] },
