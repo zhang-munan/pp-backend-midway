@@ -31,7 +31,11 @@ function memberWith(record: any) {
   const saved: any[] = [];
   const logs: any[] = [];
   const repository = {
-    createQueryBuilder: () => ({ insert: () => ({ values: () => ({ orIgnore: () => ({ execute: async () => ({}) }) }) }) }),
+    createQueryBuilder: () => ({
+      insert: () => ({
+        values: () => ({ orIgnore: () => ({ updateEntity: () => ({ execute: async () => ({}) }) }) }),
+      }),
+    }),
     findOne: async () => record,
     save: async (value: any) => saved.push({ ...value }),
   };
@@ -150,7 +154,15 @@ test.each(['mp-weixin', 'iOS', 'android'])('%s membership orders use the same We
   const { service, grant } = orderService(1);
   service.timeoutMinutes = 30;
   service.productInfoEntity = {
-    findOneBy: async () => ({ id: 1, name: '年卡', planType: 1, sellPrice: 2500, firstPrice: 1500 }),
+    findOneBy: async () => ({
+      id: 1,
+      name: '年卡',
+      planType: 1,
+      durationDays: 365,
+      storageMB: 3000,
+      sellPrice: 2500,
+      firstPrice: 1500,
+    }),
   } as any;
   service.memberService.status = jest.fn().mockResolvedValue({ isLifetime: false, firstYearUsed: false });
   service.productInfoService = new ProductInfoService();
@@ -177,4 +189,70 @@ test.each(['mp-weixin', 'iOS', 'android'])('%s membership orders use the same We
   }));
   expect(payment).toMatchObject(signed);
   expect(grant).not.toHaveBeenCalled();
+});
+
+test('space-only purchase accepts lifetime accounts and requires an up-to-date quote', async () => {
+  const { service, grant } = orderService(1);
+  const product = {
+    id: 9,
+    name: '单独扩容',
+    planType: 3,
+    storageMB: 5000,
+    durationDays: 365,
+    sellPrice: 1200,
+    firstPrice: 300,
+  };
+  service.productInfoEntity = { findOneBy: async () => product } as any;
+  service.productInfoService = new ProductInfoService();
+  service.memberService.status = jest.fn().mockResolvedValue({ isLifetime: true, firstYearUsed: false });
+  Object.assign(service.orderInfoEntity, {
+    findOne: async () => null,
+    countBy: async () => 0,
+    create: (v: any) => v,
+    save: async (v: any) => ({ ...v, id: 50 }),
+  });
+  await expect(service.createOrder(7, { productId: 9, version: 'stale' })).rejects.toThrow('变更');
+  const order = await service.createOrder(7, { productId: 9, version: '1-3-365-5000-1200-1200-300' });
+  expect(order).toMatchObject({
+    orderType: 2,
+    payAmount: 1200,
+    payParams: { firstYear: false, storageMB: 5000, durationDays: 365 },
+  });
+  expect(await service.markOrderPaid(order, 'space')).toBe(true);
+  expect(grant).not.toHaveBeenCalled();
+});
+test('refunding a pack only changes the order, leaving membership intact', async () => {
+  const { service, update } = orderService(1);
+  service.memberService.revoke = jest.fn();
+  const repo = {
+    findOne: async () => ({ id: 20, userId: 7, orderType: 2, refundStatus: 4, payAmount: 1200 }),
+    update,
+  };
+  service.orderInfoEntity.manager.transaction = (async (fn: any) => fn({ getRepository: () => repo })) as any;
+  await service.finishRefund(20);
+  expect(update).toHaveBeenCalledWith(20, expect.objectContaining({ status: 2, refundAmount: 1200 }));
+  expect(service.memberService.revoke).not.toHaveBeenCalled();
+});
+
+test('duplicate seed products collapse without hiding distinct expansion sizes or changing quotes', async () => {
+  const service = new ProductInfoService();
+  const pack = {
+    name: '空间',
+    planType: 3,
+    sellPrice: 1200,
+    firstPrice: 0,
+    durationDays: 365,
+    storageMB: 5000,
+  };
+  service.productInfoEntity = {
+    find: async () => [
+      { ...pack, id: 6 },
+      { ...pack, id: 7 },
+      { ...pack, storageMB: 20000, id: 8 },
+    ],
+  } as any;
+  const list = await service.listProducts();
+  expect(list.map(p => p.id)).toEqual([6, 8]);
+  expect(list[0].payAmount).toBe(1200);
+  expect(list[1].version).not.toEqual(list[0].version);
 });

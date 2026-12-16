@@ -23,12 +23,14 @@ export class AppOrderInfoController extends BaseController {
   @Post('/create', { summary: '创建会员订单' })
   async create(
     @Body('productId') productId: number,
-    @Body('platform') platform: string
+    @Body('platform') platform: string,
+    @Body('version') version?: string
   ) {
     const ip = String((await this.utils.getReqIP(this.ctx)) || '');
     return this.ok(
       await this.orderInfoService.createOrder(this.ctx.user.id, {
         productId,
+        version,
         platform,
         clientIp: ip.split(',')[0].trim().slice(0, 45) || null,
       })

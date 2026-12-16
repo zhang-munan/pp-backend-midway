@@ -55,18 +55,20 @@ export class BaseAppCommController extends BaseController {
   /**
    * 文件上传
    */
-  @Post('/upload', { summary: '上传用户图片' })
+  @Post('/upload', { summary: '上传用户图片或视频' })
   async upload() {
     try {
       const files = this.ctx.files;
       const file = files?.[0];
       if (files?.length !== 1 || file?.fieldName !== 'file' || typeof file.data !== 'string') {
-        return this.fail('请选择一张图片上传');
+        return this.fail('请选择一个文件上传');
       }
       const url = await this.appUploadService.upload(
         this.ctx.user?.id,
         file.data,
-        this.ctx.fields?.purpose
+        this.ctx.fields?.purpose,
+        Number(this.ctx.fields?.slot),
+        String(this.ctx.fields?.video) === '1'
       );
       return this.ok(url);
     } finally {

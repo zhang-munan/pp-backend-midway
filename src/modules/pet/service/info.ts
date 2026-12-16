@@ -1,3 +1,4 @@
+import { dropLinks } from '../../user/service/album';
 import { Inject, Provide } from '@midwayjs/core';
 import { InjectEntityModel } from '@midwayjs/typeorm';
 import { CoolCommException } from '@cool-midway/core';
@@ -120,6 +121,7 @@ export class PetInfoService {
       id: In(petIds),
       userId,
     });
+    await this.petInfoEntity.manager.transaction(m => dropLinks(m, userId, 'pet', { profileId: In(petIds) }));
     return petIds;
   }
 

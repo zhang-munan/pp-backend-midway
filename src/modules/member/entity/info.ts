@@ -1,4 +1,4 @@
-import { BaseEntity } from '../../base/entity/base';
+import { BaseEntity, transformerTextJson } from '../../base/entity/base';
 import { Column, Entity, Index } from 'typeorm';
 
 /**
@@ -6,6 +6,17 @@ import { Column, Entity, Index } from 'typeorm';
  */
 @Entity('member_info')
 export class MemberInfoEntity extends BaseEntity {
+  @Column({
+    type: 'text',
+    nullable: true,
+    transformer: transformerTextJson,
+    comment: '按订单排列的剩余会员区间',
+  })
+  storageTerms: import('../service/storage').Term[];
+
+  @Column({ default: 0, comment: '终身会员容量 MB' })
+  lifetimeMB: number;
+
   @Index({ unique: true })
   @Column({ comment: '用户ID' })
   userId: number;

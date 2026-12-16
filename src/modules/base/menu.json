@@ -548,7 +548,7 @@
           {
             "name": "分页",
             "router": null,
-            "perms": "member:info:page,user:info:page,user:info:list",
+            "perms": "member:info:page,member:info:storage,user:info:page,user:info:list",
             "type": 2,
             "icon": null,
             "orderNum": 3,

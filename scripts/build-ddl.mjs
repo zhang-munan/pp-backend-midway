@@ -113,6 +113,11 @@ async function main() {
         });
       qr.disableSqlMemory();
       created.push(`-- ${name}`, ...sql.map(q => `${q};`), '');
+      // 这些表在初始基线之后已上线，仅 CREATE IF NOT EXISTS 无法给已有数据库补列。
+      const upgrade = { user_upload:['expiresAt','duration','poster'],product_info:['storageMB'],member_info:['storageTerms','lifetimeMB'] };
+      for (const col of table.columns.filter(c=>upgrade[name]?.includes(c.name))) {
+        altered.push(`CALL maoyu_add_column(${quote(name)}, ${quote(col.name)}, ${quote(qr.buildCreateColumnSql(col,true))});`);
+      }
       continue;
     }
 

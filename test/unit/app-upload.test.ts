@@ -33,6 +33,20 @@ afterEach(async () => {
 function setupUpload() {
   const service = new AppUploadService();
   const manager = {
+    findOneBy: jest.fn(async () => null),
+    find: jest.fn(async () => []),
+    createQueryBuilder: () => ({
+      select() {
+        return this;
+      },
+      addSelect() {
+        return this;
+      },
+      where() {
+        return this;
+      },
+      getRawOne: async () => ({ used: 0, pending: 0 }),
+    }),
     findOne: jest.fn(async () => ({ id: 17, status: 1 })),
     save: jest.fn(async (_entity, data) => ({ ...data, id: 51 })),
   };
@@ -57,6 +71,8 @@ test('stores the real image bytes under the authenticated user and finalizes onl
   expect(url).toBe(`https://images.example.test/${key}`);
   expect(storage.uploadWithKey).toHaveBeenCalledWith(filePath, key);
   expect(manager.save).toHaveBeenCalledWith(AppUploadEntity, {
+    expiresAt: expect.any(Number),
+    duration: 0,
     userId: 17,
     objectKey: key,
     url: null,
@@ -65,7 +81,7 @@ test('stores the real image bytes under the authenticated user and finalizes onl
     purpose: 'pet',
     storage: 'oss',
   });
-  expect(update).toHaveBeenCalledWith(51, { url });
+  expect(update).toHaveBeenCalledWith(expect.objectContaining({ id: 51 }), { url, expiresAt: 0 });
   expect(manager.save.mock.invocationCallOrder[0]).toBeLessThan(storage.uploadWithKey.mock.invocationCallOrder[0]);
   expect(storage.uploadWithKey.mock.invocationCallOrder[0]).toBeLessThan(update.mock.invocationCallOrder[0]);
 });
@@ -80,7 +96,7 @@ test('retains the pending entry for a storage error without marking it as billab
     sizeBytes: png.length,
     url: null,
   }));
-  expect(update).not.toHaveBeenCalled();
+  expect(update).toHaveBeenCalledWith(expect.objectContaining({ id: 51 }), { expiresAt: 1 });
 });
 
 test('rejects a file carrying an image extension but non-image data before persistence', async () => {

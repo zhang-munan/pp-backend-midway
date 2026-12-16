@@ -9,6 +9,7 @@ import { PlantSpeciesEntity } from '../entity/species';
 import { addDays, diffDays, isDate, monthOf, today } from '../../../comm/date';
 import { MemberService } from '../../member/service/info';
 import { MessageService } from '../../message/service/info';
+import { saveRecordMedia, dropLinks, isVideo, urls } from '../../user/service/album';
 import { FamilyAccessService } from '../../family/service/access';
 
 type Season = 'summer' | 'winter';
@@ -181,7 +182,7 @@ export class PlantCareService {
   /**
    * 浇水打卡：更新档案并生成记录
    */
-  async water(userId: number, plantId: number, date?: string) {
+  async water(userId: number, plantId: number, date?: string, media: string[] = [], remark = '') {
     const plant = await this.plantInfoEntity.findOneBy({
       id: Number(plantId),
       userId,
@@ -192,18 +193,49 @@ export class PlantCareService {
     if (!isDate(day) || day > now) {
       throw new CoolCommException('浇水日期无效');
     }
-    if (plant.lastWaterDate === day) return { nextWaterDate: plant.nextWaterDate };
+    if (plant.lastWaterDate === day) {
+      if (media.length || remark) {
+        const r = await this.plantCareEntity.findOneBy({
+          plantId: plant.id,
+          userId,
+          type: 0,
+          occurDate: day,
+        });
+        if (!r) throw new CoolCommException('当天没有浇水记录');
+        const old = r.attachments ? urls(r.attachments) : r.photo ? [r.photo] : [],
+          all = urls([...old, ...media]);
+        await saveRecordMedia(
+          this.plantCareEntity,
+          {
+            ...r,
+            remark: remark || r.remark,
+            attachments: all.length ? JSON.stringify(all) : null,
+            photo: all.find(v => !isVideo(v)) || null,
+          },
+          'plant',
+          old
+        );
+      }
+      return { nextWaterDate: plant.nextWaterDate };
+    }
+    await saveRecordMedia(
+      this.plantCareEntity,
+      {
+        userId,
+        plantId: plant.id,
+        type: 0,
+        occurDate: day,
+        remark: remark || null,
+        attachments: media.length ? JSON.stringify(media) : null,
+        photo: media.find(v => !isVideo(v)) || null,
+      },
+      'plant'
+    );
     if (!plant.lastWaterDate || day > plant.lastWaterDate) {
       plant.lastWaterDate = day;
       await this.refreshSchedule(plant);
       await this.plantInfoEntity.save(plant);
     }
-    await this.plantCareEntity.save({
-      userId,
-      plantId: plant.id,
-      type: 0,
-      occurDate: day,
-    });
     await this.messageService.readBiz(userId, 'plant', plant.id, 'water');
     return { nextWaterDate: plant.nextWaterDate };
   }
@@ -213,7 +245,20 @@ export class PlantCareService {
    */
   async addCare(userId: number, data: any) {
     const type = Number(data.type);
-    if (type === 0) return this.water(userId, data.plantId, data.occurDate);
+    const media = urls(
+      data.media ||
+        (typeof data.photo === 'string' && data.photo.includes('/maoyu/users/') ? [data.photo] : [])
+    );
+    if (type === 0)
+      return this.water(
+        userId,
+        data.plantId,
+        data.occurDate,
+        media,
+        String(data.remark || '')
+          .trim()
+          .slice(0, 500)
+      );
     if (!CARE_TYPES.includes(type)) throw new CoolCommException('养护类型无效');
     const plant = await this.plantInfoEntity.findOneBy({ id: Number(data.plantId), userId });
     if (!plant) throw new CoolCommException('植物不存在');
@@ -225,20 +270,31 @@ export class PlantCareService {
       throw new CoolCommException('请填写有效的植株高度（cm）');
     }
     const milestone = MILESTONES.includes(data.milestone) ? data.milestone : null;
-    const remark = String(data.remark || '').trim().slice(0, 500);
-    if (type === 3 && !data.photo && height === null && !milestone && !remark) {
+    const remark = String(data.remark || '')
+      .trim()
+      .slice(0, 500);
+    if (type === 3 && !media.length && !data.photo && height === null && !milestone && !remark) {
       throw new CoolCommException('请添加一项成长内容');
     }
-    const record = await this.plantCareEntity.save({
-      userId,
-      plantId: plant.id,
-      type,
-      occurDate: day,
-      photo: data.photo ? String(data.photo).slice(0, 500) : null,
-      height: height === null ? null : Math.round(height * 10) / 10,
-      milestone: milestone || (type === 2 ? '换盆' : null),
-      remark: remark || null,
-    });
+    const record = await saveRecordMedia(
+      this.plantCareEntity,
+      {
+        userId,
+        plantId: plant.id,
+        type,
+        occurDate: day,
+        attachments: media.length ? JSON.stringify(media) : null,
+        photo: media.length
+          ? media.find(v => !isVideo(v)) || null
+          : data.photo
+          ? String(data.photo).slice(0, 500)
+          : null,
+        height: height === null ? null : Math.round(height * 10) / 10,
+        milestone: milestone || (type === 2 ? '换盆' : null),
+        remark: remark || null,
+      },
+      'plant'
+    );
     if (type === 1 && (!plant.lastFertilizeDate || day >= plant.lastFertilizeDate)) {
       plant.lastFertilizeDate = day;
       await this.refreshSchedule(plant);
@@ -255,6 +311,10 @@ export class PlantCareService {
     const record = await this.plantCareEntity.findOneBy({ id: Number(id), userId });
     if (!record) throw new CoolCommException('记录不存在');
     await this.plantCareEntity.delete({ id: record.id, userId });
+    if (record.attachments || record.photo)
+      await this.plantCareEntity.manager.transaction(m =>
+        dropLinks(m, userId, 'plant', { recordId: record.id })
+      );
     if (record.type === 0 || record.type === 1) {
       const plant = await this.plantInfoEntity.findOneBy({ id: record.plantId, userId });
       if (plant) {
@@ -283,11 +343,9 @@ export class PlantCareService {
     const now = today();
     const plant = await this.plantInfoEntity.findOneBy({ id: Number(plantId), userId });
     if (!plant) return true;
-    await this.plantCareEntity.delete({
-      userId,
-      plantId: plant.id,
-      type: 0,
-      occurDate: now,
+    await this.plantCareEntity.manager.transaction(async m => {
+      await m.delete(PlantCareEntity, { userId, plantId: plant.id, type: 0, occurDate: now });
+      await dropLinks(m, userId, 'plant', { profileId: plant.id, day: now, source: 'water' });
     });
     // 回退到上一次浇水记录
     const last = await this.plantCareEntity.findOne({
@@ -428,7 +486,9 @@ export class PlantCareService {
         where: { plantId: plant.id },
         order: { occurDate: 'ASC', id: 'ASC' },
       })
-    ).filter(r => r.type === 3 || r.photo || r.height || r.milestone);
+    ).filter(
+      r => r.type === 3 || r.photo || (r.attachments && r.attachments !== '[]') || r.height || r.milestone
+    );
     const heights = list.filter(r => Number(r.height) > 0);
     const first = heights[0];
     const last = heights[heights.length - 1];
@@ -452,8 +512,14 @@ export class PlantCareService {
       newLeaves,
       heightChange,
       summary: parts.join('，'),
-      photos: list.filter(r => r.photo).reverse(),
-      records: list.reverse(),
+      photos: list
+        .flatMap(r =>
+          (r.attachments ? urls(r.attachments) : [r.photo])
+            .filter(src => src && !isVideo(src))
+            .map(photo => ({ ...r, photo }))
+        )
+        .reverse(),
+      records: list.reverse().map(r => ({ ...r, media: urls(r.attachments) })),
     };
   }
 }

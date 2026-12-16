@@ -20,6 +20,9 @@ export class PlantCareEntity extends BaseEntity {
   @Column({ comment: '发生日期' })
   occurDate: string;
 
+  @Column({ type: 'text', nullable: true, comment: '照片和视频地址' })
+  attachments: string;
+
   @Column({ comment: '照片', nullable: true })
   photo: string;
 

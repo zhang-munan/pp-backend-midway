@@ -1,3 +1,4 @@
+import { dropLinks } from '../../user/service/album';
 import { Inject, Provide } from '@midwayjs/core';
 import { InjectEntityModel } from '@midwayjs/typeorm';
 import { CoolCommException } from '@cool-midway/core';
@@ -141,6 +142,9 @@ export class PlantInfoService {
       userId,
     });
     await this.messageInfoEntity.delete({ userId, bizType: 'plant', bizId: In(plantIds) });
+    await this.plantInfoEntity.manager.transaction(m =>
+      dropLinks(m, userId, 'plant', { profileId: In(plantIds) })
+    );
     return plantIds;
   }
 }

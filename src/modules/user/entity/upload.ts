@@ -5,6 +5,19 @@ import { BaseEntity } from '../../base/entity/base';
 @Index('idx_user_upload_owner', ['userId'])
 @Index('idx_user_upload_object', ['objectKey'], { unique: true })
 export class AppUploadEntity extends BaseEntity {
+  @Column({
+    type: 'bigint',
+    default: 0,
+    comment: '预留/暂存截止毫秒，0 为已确认',
+  })
+  expiresAt: number;
+
+  @Column({ default: 0, comment: '视频时长（秒）' })
+  duration: number;
+
+  @Column({ length: 500, nullable: true })
+  poster: string;
+
   @Column({ comment: '用户ID' })
   userId: number;
 

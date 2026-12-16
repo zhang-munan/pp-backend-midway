@@ -7,6 +7,7 @@ import { CoolCommException, CoolUrlTagData, TagTypes } from '@cool-midway/core';
 import { Utils } from '../../../comm/utils';
 import { InjectEntityModel } from '@midwayjs/typeorm';
 import { Repository } from 'typeorm';
+import { presentMedia } from '../service/private_media';
 import { UserInfoEntity } from '../entity/info';
 
 /**
@@ -51,7 +52,9 @@ export class UserMiddleware implements IMiddleware<Context, NextFunction> {
           if (ctx.user.isRefresh) {
             ctx.user = null;
           }
-        } catch (error) { ctx.user = null; }
+        } catch (error) {
+          ctx.user = null;
+        }
         // 使用matchUrl方法来检查URL是否应该被忽略
         const isIgnored = this.ignoreUrls.some(pattern =>
           this.utils.matchUrl(pattern, url)
@@ -61,7 +64,10 @@ export class UserMiddleware implements IMiddleware<Context, NextFunction> {
           return;
         } else {
           const activeUser = ctx.user?.id
-            ? await this.userInfoEntity.findOneBy({ id: ctx.user.id, status: 1 })
+            ? await this.userInfoEntity.findOneBy({
+                id: ctx.user.id,
+                status: 1,
+              })
             : null;
           if (!activeUser) {
             ctx.user = null;
@@ -70,7 +76,25 @@ export class UserMiddleware implements IMiddleware<Context, NextFunction> {
           }
         }
       }
-      await next();
+      const result = await next();
+      const body = (ctx.body || result) as { code?: number; data?: unknown };
+      if (
+        ctx.user?.id &&
+        /^\/app\/(user\/album|pet|plant|care)\//.test(url) &&
+        body?.code === 1000 &&
+        body.data
+      ) {
+        const base =
+          process.env.ALBUM_API_BASE ||
+          process.env.UPLOAD_DOMAIN ||
+          'http://127.0.0.1:' + this.coolConfig.koa.port;
+        body.data = presentMedia(
+          body.data,
+          Number(ctx.user.id),
+          this.jwtConfig.secret,
+          base.replace(/\/+$/, '')
+        );
+      }
     };
   }
 }

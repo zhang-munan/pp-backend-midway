@@ -14,10 +14,13 @@ export class ProductInfoEntity extends BaseEntity {
 
   @Column({
     comment: '套餐类型',
-    dict: ['月卡', '年卡', '终身'],
+    dict: ['月卡', '年卡', '终身', '空间扩容'],
     default: 0,
   })
   planType: number;
+
+  @Column({ default: 0, comment: '账号基础容量或扩容包增量 MB' })
+  storageMB: number;
 
   @Column({ comment: '会员天数（终身卡忽略）', default: 30 })
   durationDays: number;

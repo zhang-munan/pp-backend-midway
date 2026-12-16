@@ -34,7 +34,12 @@ test('daily presets offer active play for cats and walks for dogs', () => {
 function setup() {
   const service = new PlantCareService();
   const plants = { save: jest.fn(async data => ({ id: 17, ...data })), findOneBy: jest.fn() };
-  const care = { save: jest.fn(), delete: jest.fn(), findOne: jest.fn() };
+  const care = {
+    save: jest.fn(),
+    delete: jest.fn(),
+    findOne: jest.fn(),
+    manager: { transaction: (fn: any) => fn({ delete: jest.fn(), findBy: async () => [] }) },
+  };
   service.plantInfoEntity = plants as any;
   service.plantCareEntity = care as any;
   service.plantSpeciesEntity = { findOne: jest.fn(async () => null), find: jest.fn(async () => []) } as any;

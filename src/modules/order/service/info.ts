@@ -6,7 +6,8 @@ import * as crypto from 'crypto';
 import * as moment from 'moment';
 import { OrderInfoEntity } from '../entity/info';
 import { ProductInfoEntity } from '../entity/product';
-import { ProductInfoService } from './product';
+import { PACK, PACK_ORDER } from '../../member/service/storage';
+import { ProductInfoService, capacity, version } from './product';
 import { PluginService } from '../../plugin/service/info';
 import { UserWxService } from '../../user/service/wx';
 import {
@@ -89,7 +90,7 @@ export class OrderInfoService extends BaseService {
    */
   async createOrder(
     userId: number,
-    params: { productId: number; platform?: string; clientIp?: string }
+    params: { productId: number; version?: string; platform?: string; clientIp?: string }
   ) {
     const platform = String(params.platform || '').toLowerCase().slice(0, 20) || null;
     const product = await this.productInfoEntity.findOneBy({
@@ -99,12 +100,25 @@ export class OrderInfoService extends BaseService {
     if (!product) throw new CoolCommException('套餐不存在或已下架');
 
     const member = await this.memberService.status(userId);
-    if (member.isLifetime) {
+    const isPack = product.planType === PACK;
+    if (![PLAN_TYPE.MONTH, PLAN_TYPE.YEAR, PLAN_TYPE.LIFETIME, PACK].includes(product.planType))
+      throw new CoolCommException('商品类型无效');
+    if (member.isLifetime && !isPack) {
       throw new CoolCommException('你已是终身会员，无需再次购买');
     }
     const quote = this.productInfoService.quote(product, member.firstYearUsed);
     if (quote.payAmount <= 0) throw new CoolCommException('套餐价格未配置');
 
+    const storageMB = capacity(product),
+      spec = version(product, quote.payAmount);
+    if (
+      !Number.isSafeInteger(storageMB) ||
+      storageMB < 1 ||
+      (product.planType !== 2 && !(product.durationDays >= 1 && product.durationDays <= 36500))
+    )
+      throw new CoolCommException('商品规格未配置');
+    if ((params.version || isPack) && params.version !== spec)
+      throw new CoolCommException('价格或容量已变更，请返回重新确认');
     // 复用未超时的同款待支付订单，避免反复下单
     const pending = await this.orderInfoEntity.findOne({
       where: {
@@ -115,7 +129,8 @@ export class OrderInfoService extends BaseService {
       },
       order: { id: 'DESC' },
     });
-    if (pending && !this.isExpired(pending)) return pending;
+    if (pending && !this.isExpired(pending) && this.normalizePayParams(pending.payParams).version === spec)
+      return pending;
 
     const originalPrice = Math.max(
       Number(product.originalPrice) || 0,
@@ -125,7 +140,7 @@ export class OrderInfoService extends BaseService {
       this.orderInfoEntity.create({
         userId,
         orderNo: await this.generateOrderNo(),
-        orderType: 0,
+        orderType: isPack ? PACK_ORDER : 0,
         productId: product.id,
         productName: product.name,
         quantity: 1,
@@ -134,6 +149,8 @@ export class OrderInfoService extends BaseService {
         payAmount: quote.payAmount,
         status: ORDER_STATUS.PENDING,
         payParams: {
+          storageMB,
+          version: spec,
           planType: product.planType,
           durationDays: product.durationDays,
           firstYear: quote.firstYear,
@@ -494,11 +511,9 @@ export class OrderInfoService extends BaseService {
         { status: ORDER_STATUS.PAID, payTime, tradeNo }
       );
       if (!result.affected) return false;
-      await this.memberService.grant(
-        order.userId,
-        this.memberChange(order, MEMBER_LOG_TYPE.BUY),
-        manager
-      );
+      // 扩容以已支付的订单快照为唯一权益来源，退款后自动退出计算。
+      if (order.orderType !== PACK_ORDER)
+        await this.memberService.grant(order.userId, this.memberChange(order, MEMBER_LOG_TYPE.BUY), manager);
       return true;
     });
     if (paid) {
@@ -507,7 +522,7 @@ export class OrderInfoService extends BaseService {
       order.tradeNo = tradeNo;
       await this.notify(
         order.userId,
-        '毛与叶 Plus 已开通',
+        order.orderType === PACK_ORDER ? '账号空间已扩容' : '毛与叶 Plus 已开通',
         `${order.productName}已生效，感谢你的支持。`,
         `order-paid:${order.id}`
       );
@@ -519,6 +534,8 @@ export class OrderInfoService extends BaseService {
     const snapshot = this.normalizePayParams(order.payParams);
     return {
       type,
+      planType: Number(snapshot.planType),
+      storageMB: Number(snapshot.storageMB),
       days: Number(snapshot.durationDays) || 0,
       lifetime: Number(snapshot.planType) === PLAN_TYPE.LIFETIME,
       firstYear: !!snapshot.firstYear,
@@ -951,21 +968,24 @@ export class OrderInfoService extends BaseService {
         refundTime: new Date(),
         refundRejectReason: null,
       });
-      await this.memberService.revoke(
-        order.userId,
-        {
-          ...this.memberChange(order, MEMBER_LOG_TYPE.REFUND),
-          remark: `订单 ${order.orderNo} 退款`,
-        },
-        manager
-      );
+      if (order.orderType !== PACK_ORDER)
+        await this.memberService.revoke(
+          order.userId,
+          {
+            ...this.memberChange(order, MEMBER_LOG_TYPE.REFUND),
+            remark: `订单 ${order.orderNo} 退款`,
+          },
+          manager
+        );
       return order;
     });
     if (refunded) {
       await this.notify(
         refunded.userId,
         '退款已完成',
-        `订单 ${refunded.orderNo} 已原路退回，对应会员时长已收回。`,
+        `订单 ${refunded.orderNo} 已原路退回，对应${
+          refunded.orderType === PACK_ORDER ? '扩容额度' : '会员时长'
+        }已收回。`,
         `order-refund:${refunded.id}`
       );
     }

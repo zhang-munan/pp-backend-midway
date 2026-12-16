@@ -5,6 +5,23 @@ import { Equal, Repository } from 'typeorm';
 import { ProductInfoEntity } from '../entity/product';
 import { MemberService, PLAN_TYPE } from '../../member/service/info';
 
+import { BASE_MB, FREE_MB } from '../../member/service/storage';
+
+export function capacity(p: Partial<ProductInfoEntity>) {
+  return Number(p.storageMB) || BASE_MB[p.planType] || 0;
+}
+export function version(p: Partial<ProductInfoEntity>, amount: number) {
+  return [
+    1,
+    p.planType,
+    p.durationDays,
+    capacity(p),
+    amount,
+    p.sellPrice,
+    p.firstPrice,
+  ].join('-');
+}
+
 /**
  * 会员套餐
  */
@@ -40,9 +57,22 @@ export class ProductInfoService extends BaseService {
       }),
       userId ? this.memberService.status(userId) : null,
     ]);
-    return products.map(product => ({
-      ...product,
-      ...this.quote(product, !!member?.firstYearUsed),
-    }));
+    // 历史初始化脚本可能已插入多条完全相同的套餐，只展示排在前面的一个。
+    const seen = new Set<string>();
+    return products.flatMap(product => {
+      const price = this.quote(product, !!member?.firstYearUsed);
+      const spec = version(product, price.payAmount);
+      if (seen.has(spec)) return [];
+      seen.add(spec);
+      return [
+        {
+          ...product,
+          storageMB: capacity(product),
+          freeMB: FREE_MB,
+          version: spec,
+          ...price,
+        },
+      ];
+    });
   }
 }

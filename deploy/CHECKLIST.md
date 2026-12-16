@@ -6,10 +6,11 @@
 ## 一、发布顺序
 
 1. 备份生产库：`mysqldump --single-transaction --routines maoyu > maoyu-before-upgrade.sql`。
-2. 依次执行 `deploy/sql` 下的三个脚本（均可重复执行）：
+2. 首次部署依次执行 `deploy/sql` 下的四个脚本。已有业务菜单的实例只升级相册时，执行 `schema.sql` 和 `album.sql` 即可。
    1. `schema.sql`：新建业务表（含图片用量所需的 `user_upload`），给 `pet_info`、`pet_health`、`plant_info`、`plant_care`、`plant_species` 补列与索引。
    2. `seed.sql`：系统参数、会员套餐、品种库、通用攻略、病害急救的初始数据，已存在的数据不覆盖。
-   3. `menu_business.sql`：替换管理端业务菜单（运营中心、交易与会员、用户管理、宠物档案、植物档案、AI 助手、商城二期）。
+   3. `album.sql` 补齐历史套餐容量、扩容商品、可确认归属的相册引用和会员页权限。检查脚本末尾的核对清单，无法推断的限时会员暂按年卡容量保护。
+   4. `menu_business.sql`：替换管理端业务菜单（运营中心、交易与会员、用户管理、宠物档案、植物档案、AI 助手、商城二期）。
 3. 执行完菜单脚本后，到管理端「系统管理 → 角色列表」给非超管角色重新勾选业务菜单；脚本会删除旧业务菜单及其角色关联。
 4. 发布后端镜像，确认启动日志无 `QueryFailedError`，访问 `https://<域名>/maoyu_api/app/base/comm/param?key=plusAgreement` 返回 `code: 1000`，说明服务与种子参数都已就绪。
 5. 发布管理端镜像（构建前见第五节），用超管登录，确认首页是「数据看板」。
@@ -75,8 +76,10 @@ node scripts/build-menu.mjs                          # → src/modules/base/menu
 ### 上传（upload-oss / cos 等）
 
 - 用户端图片先经业务 API 接收，再由上传插件的 `uploadWithKey` 写到 `maoyu/users/` 下的用户目录。数据导出仍写入 `maoyu/export/`。启用云存储插件时需确认其支持 `uploadWithKey`，并允许写入该路径。
-- 单图上限为 20 MiB。宿主机 `/maoyu_api/` 和管理端容器 `/api/` 的 Nginx 都应配置 `client_max_body_size 21m`，为 multipart 请求预留空间。升级时需更新现有站点配置并发布新版管理端镜像。
-- 已有图片继续通过原地址读取。空间用量从新上传开始计入 `user_upload`。旧文件回填需先核对实际大小，并验证归属后再计入。
+- 相册和打卡媒体使用私有存储。自带本地插件将文件写入 `COOL_DATA_PATH/album`，需持久化并备份。云端需支持 OSS 私有写入、签名下载和删除，验证未签名原链接无法访问，再将下载域名配置到小程序。请勿给相册开公共读。其他插件需适配私有对象接口。
+- `ALBUM_API_BASE` 默认沿用 `UPLOAD_DOMAIN`，应指向可访问的业务 API 根地址，含 `/maoyu_api`。`FREE_STORAGE_MB` 默认为 500。容量按十进制 MB 计算。
+- 生产镜像已安装 FFmpeg。非容器部署需提供 `ffmpeg` 和 `ffprobe`。每批最多 9 项，单视频最多 60 秒且不超过 100 MB，单图上限为 20 MiB。宿主机 `/maoyu_api/` 和管理端容器 `/api/` 的 Nginx 都应配置 `client_max_body_size 105m`，为 multipart 请求预留空间。升级时需更新现有站点配置并发布新版管理端镜像。
+- 已有图片继续通过原地址读取。所有 `user_upload` 中已成功留存的文件均按原字节数计量。旧文件回填需先核对实际大小，并验证归属后再计入。
 
 ### 系统参数（`seed.sql` 已写入默认值，在「系统管理 → 参数配置」修改）
 

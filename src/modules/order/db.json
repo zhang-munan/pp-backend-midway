@@ -10,7 +10,8 @@
       "sellPrice": 600,
       "firstPrice": 0,
       "status": 1,
-      "sortOrder": 3
+      "sortOrder": 3,
+      "storageMB": 1000
     },
     {
       "name": "Plus 年卡",
@@ -24,7 +25,8 @@
       "sellPrice": 2500,
       "firstPrice": 1500,
       "status": 1,
-      "sortOrder": 1
+      "sortOrder": 1,
+      "storageMB": 3000
     },
     {
       "name": "Plus 终身卡",
@@ -38,7 +40,32 @@
       "sellPrice": 4800,
       "firstPrice": 0,
       "status": 1,
-      "sortOrder": 2
+      "sortOrder": 2,
+      "storageMB": 5000
+    },
+    {
+      "name": "5 GB 空间扩容包",
+      "subtitle": "独立有效，不自动续费",
+      "planType": 3,
+      "storageMB": 5000,
+      "durationDays": 365,
+      "originalPrice": 1200,
+      "sellPrice": 1200,
+      "firstPrice": 0,
+      "status": 1,
+      "sortOrder": 15
+    },
+    {
+      "name": "20 GB 空间扩容包",
+      "subtitle": "独立有效，不自动续费",
+      "planType": 3,
+      "storageMB": 20000,
+      "durationDays": 365,
+      "originalPrice": 3600,
+      "sellPrice": 3600,
+      "firstPrice": 0,
+      "status": 1,
+      "sortOrder": 30
     }
   ]
 }

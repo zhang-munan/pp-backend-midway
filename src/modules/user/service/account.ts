@@ -7,6 +7,8 @@ import { nowTime } from '../../../comm/date';
 import { UserInfoEntity } from '../entity/info';
 import { UserWxEntity } from '../entity/wx';
 import { UserAddressEntity } from '../entity/address';
+import { AlbumItemEntity } from '../entity/album';
+import { remaining, epoch } from '../../member/service/storage';
 import { AppUploadEntity } from '../entity/upload';
 import { PetInfoEntity } from '../../pet/entity/info';
 import { PetHealthEntity } from '../../pet/entity/health';
@@ -29,10 +31,22 @@ import { FamilyMemberEntity } from '../../family/entity/member';
 
 /** 仅包含 App 用户数据，不能迁移后台管理员的 userId。 */
 const USER_DATA_ENTITIES = [
-  PetInfoEntity, PetHealthEntity, PetDoseLogEntity, PlantInfoEntity, PlantCareEntity,
-  AiConversationEntity, AiMessageEntity, MessageInfoEntity, MessageSnoozeEntity,
-  MemberLogEntity, OrderInfoEntity, MallOrderEntity, FeedbackInfoEntity,
-  UserAddressEntity, AppUploadEntity,
+  PetInfoEntity,
+  PetHealthEntity,
+  PetDoseLogEntity,
+  PlantInfoEntity,
+  PlantCareEntity,
+  AiConversationEntity,
+  AiMessageEntity,
+  MessageInfoEntity,
+  MessageSnoozeEntity,
+  MemberLogEntity,
+  OrderInfoEntity,
+  MallOrderEntity,
+  FeedbackInfoEntity,
+  UserAddressEntity,
+  AppUploadEntity,
+  AlbumItemEntity,
 ];
 
 export interface MiniPhoneIdentity {
@@ -220,7 +234,15 @@ export class UserAccountService {
       const seconds = moment(source.expireTime).diff(moment(now), 'seconds');
       expireTime = moment(target.expireTime).add(seconds, 'seconds').format('YYYY-MM-DD HH:mm:ss');
     }
+    const at = epoch(now),
+      offset = Math.max(0, epoch(target.expireTime) - at);
+    const storageTerms = [
+      ...remaining(target, at),
+      ...remaining(source, at).map(t => ({ ...t, end: t.end + offset })),
+    ];
     await manager.update(MemberInfoEntity, target.id, {
+      storageTerms,
+      lifetimeMB: Math.max(source.lifetimeMB || 0, target.lifetimeMB || 0),
       expireTime,
       isLifetime: source.isLifetime || target.isLifetime,
       firstYearUsed: source.firstYearUsed || target.firstYearUsed,

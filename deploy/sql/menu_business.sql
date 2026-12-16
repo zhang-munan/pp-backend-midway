@@ -78,7 +78,7 @@ INSERT INTO base_sys_menu (parentId, name, router, perms, type, icon, orderNum, 
 SET @m43 = LAST_INSERT_ID();
 INSERT INTO base_sys_menu (parentId, name, router, perms, type, icon, orderNum, viewPath, keepAlive, isShow, createTime, updateTime) VALUES (@m43, '详情', NULL, 'member:info:info', 2, NULL, 1, NULL, 0, 1, NOW(), NOW());
 INSERT INTO base_sys_menu (parentId, name, router, perms, type, icon, orderNum, viewPath, keepAlive, isShow, createTime, updateTime) VALUES (@m43, '列表', NULL, 'member:info:list', 2, NULL, 2, NULL, 0, 1, NOW(), NOW());
-INSERT INTO base_sys_menu (parentId, name, router, perms, type, icon, orderNum, viewPath, keepAlive, isShow, createTime, updateTime) VALUES (@m43, '分页', NULL, 'member:info:page,user:info:page,user:info:list', 2, NULL, 3, NULL, 0, 1, NOW(), NOW());
+INSERT INTO base_sys_menu (parentId, name, router, perms, type, icon, orderNum, viewPath, keepAlive, isShow, createTime, updateTime) VALUES (@m43, '分页', NULL, 'member:info:page,member:info:storage,user:info:page,user:info:list', 2, NULL, 3, NULL, 0, 1, NOW(), NOW());
 INSERT INTO base_sys_menu (parentId, name, router, perms, type, icon, orderNum, viewPath, keepAlive, isShow, createTime, updateTime) VALUES (@m43, '手动发放会员', NULL, 'member:info:grant', 2, NULL, 4, NULL, 0, 1, NOW(), NOW());
 INSERT INTO base_sys_menu (parentId, name, router, perms, type, icon, orderNum, viewPath, keepAlive, isShow, createTime, updateTime) VALUES (@m43, '撤销会员', NULL, 'member:info:revoke', 2, NULL, 5, NULL, 0, 1, NOW(), NOW());
 INSERT INTO base_sys_menu (parentId, name, router, perms, type, icon, orderNum, viewPath, keepAlive, isShow, createTime, updateTime) VALUES (@m27, '会员流水', '/maoyu/member-log', NULL, 1, 'icon-log', 4, 'modules/member/views/log.vue', 1, 1, NOW(), NOW());

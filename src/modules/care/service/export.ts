@@ -206,10 +206,28 @@ export class CareExportService {
     }
     if (contents.includes('photo')) {
       const photos = [
-        ...pets.filter(p => p.avatar).map(p => ({ source: '宠物头像', name: p.name, date: p.arriveDate || '', url: p.avatar })),
-        ...plants.filter(p => p.avatar).map(p => ({ source: '植物照片', name: p.name, date: p.arriveDate || '', url: p.avatar })),
-        ...health.flatMap(r => photoList(r.attachments).map(url => ({ source: HEALTH_TYPES[r.type] || '记录', name: petName.get(r.petId) || '', date: r.occurDate, url }))),
-        ...care.filter(r => r.photo).map(r => ({ source: CARE_TYPES[r.type] || '养护', name: plantName.get(r.plantId) || '', date: r.occurDate, url: r.photo })),
+        ...pets
+          .filter(p => p.avatar)
+          .map(p => ({ source: '宠物头像', name: p.name, date: p.arriveDate || '', url: p.avatar })),
+        ...plants
+          .filter(p => p.avatar)
+          .map(p => ({ source: '植物照片', name: p.name, date: p.arriveDate || '', url: p.avatar })),
+        ...health.flatMap(r =>
+          photoList(r.attachments).map(url => ({
+            source: HEALTH_TYPES[r.type] || '记录',
+            name: petName.get(r.petId) || '',
+            date: r.occurDate,
+            url,
+          }))
+        ),
+        ...care.flatMap(r =>
+          photoList(r.attachments || r.photo).map(url => ({
+            source: CARE_TYPES[r.type] || '养护',
+            name: plantName.get(r.plantId) || '',
+            date: r.occurDate,
+            url,
+          }))
+        ),
       ];
       const ws = sheet(
         '照片',
@@ -219,7 +237,14 @@ export class CareExportService {
           { header: '日期', key: 'date', width: 12 },
           { header: '照片链接', key: 'url', width: 60 },
         ],
-        photos.map(p => ({ ...p, url: /^https?:/.test(p.url) ? { text: p.url, hyperlink: p.url } : p.url }))
+        photos.map(p => ({
+          ...p,
+          url: /^https?:/.test(p.url)
+            ? { text: p.url, hyperlink: p.url }
+            : p.url.startsWith('album://')
+            ? '私有' + (p.url.endsWith('.mp4') ? '视频' : '照片') + '，请在原记录中查看和下载'
+            : p.url,
+        }))
       );
       ws.getColumn('url').font = { color: { argb: 'FF2F8F5B' }, underline: true };
     }

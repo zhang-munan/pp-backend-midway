@@ -1,3 +1,4 @@
+import { isVideo } from '../../user/service/album';
 import { Provide, Inject } from '@midwayjs/core';
 import { InjectEntityModel } from '@midwayjs/typeorm';
 import { Between, In, IsNull, Not, Repository } from 'typeorm';
@@ -166,8 +167,16 @@ export class CareService {
     };
     if (!isPlus) return basic;
     const photos = [
-      ...health.flatMap(r => photoList(r.attachments).map(url => ({ url, date: r.occurDate, kind: 'pet', id: r.petId }))),
-      ...care.filter(r => r.photo).map(r => ({ url: r.photo, date: r.occurDate, kind: 'plant', id: r.plantId })),
+      ...health.flatMap(r =>
+        photoList(r.attachments)
+          .filter(src => !isVideo(src))
+          .map(url => ({ url, date: r.occurDate, kind: 'pet', id: r.petId }))
+      ),
+      ...care.flatMap(r =>
+        photoList(r.attachments || r.photo)
+          .filter(src => !isVideo(src))
+          .map(url => ({ url, date: r.occurDate, kind: 'plant', id: r.plantId }))
+      ),
     ];
     const months = Array.from({ length: 12 }, () => 0);
     [...health, ...care].forEach(r => months[Number(r.occurDate.slice(5, 7)) - 1]++);
@@ -209,7 +218,10 @@ export class CareService {
       this.petHealthEntity.find({ where: { userId, attachments: Not(IsNull()) }, select: ['id', 'attachments'] }),
       this.plantCareEntity.countBy({ userId, type: 0 }),
     ]);
-    const healthPhotos = healthRows.reduce((n, r) => n + photoList(r.attachments).length, 0);
+    const healthPhotos = healthRows.reduce(
+      (n, r) => n + photoList(r.attachments).filter(src => !isVideo(src)).length,
+      0
+    );
     const progress: Record<string, number> = {
       care: s.recordCount,
       water,

@@ -140,7 +140,7 @@ test('replying to feedback notifies the user with a deep link', async () => {
 
 function purgeSetup() {
   const service = new CareDataService();
-  const manager = { delete: jest.fn() };
+  const manager = { delete: jest.fn(), update: jest.fn() };
   service.petInfoEntity = { manager: { transaction: jest.fn(async (fn: any) => fn(manager)) } } as any;
   return { service, manager };
 }

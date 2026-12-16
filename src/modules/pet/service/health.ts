@@ -10,6 +10,7 @@ import { RecycleHelper } from '../../../comm/recycle';
 import { addDays, diffDays, isDate, now, today } from '../../../comm/date';
 import { MessageService, isDuplicateError } from '../../message/service/info';
 import { MemberService } from '../../member/service/info';
+import { saveRecordMedia, dropLinks, isVideo, urls } from '../../user/service/album';
 import { FamilyAccessService } from '../../family/service/access';
 
 /** 有下次日期、需要提醒的记录类型：疫苗、驱虫 */
@@ -129,12 +130,11 @@ export class PetHealthService {
   async addRecord(userId: number, data: any) {
     const pet = await this.checkOwner(data.petId, userId);
     if (!pet) throw new CoolCommException('宠物不存在');
-    const saved = await this.petHealthEntity.save({
-      ...this.recordFields(data),
-      userId,
-      petId: pet.id,
-      closed: 0,
-    });
+    const fields = { ...this.recordFields(data), userId, petId: pet.id, closed: 0 };
+    const saved =
+      fields.type === 5
+        ? await saveRecordMedia(this.petHealthEntity, fields, 'pet')
+        : await this.petHealthEntity.save(fields);
     await this.syncChain(saved);
     return this.present(saved);
   }
@@ -145,10 +145,11 @@ export class PetHealthService {
       userId,
     });
     if (!record) throw new CoolCommException('记录不存在');
-    const saved = await this.petHealthEntity.save({
-      ...record,
-      ...this.recordFields({ ...record, ...data, type: record.type }),
-    });
+    const fields = { ...record, ...this.recordFields({ ...record, ...data, type: record.type }) };
+    const saved =
+      record.type === 5
+        ? await saveRecordMedia(this.petHealthEntity, fields, 'pet', parseList(record.attachments))
+        : await this.petHealthEntity.save(fields);
     await this.syncChain(saved);
     return this.present(saved);
   }
@@ -163,6 +164,10 @@ export class PetHealthService {
       id: In(recordIds),
       userId,
     });
+    if (records.some(r => r.type === 5 && r.attachments))
+      await this.petHealthEntity.manager.transaction(m =>
+        dropLinks(m, userId, 'pet', { recordId: In(recordIds) })
+      );
     await this.petDoseLogEntity.delete({ healthId: In(recordIds), userId });
     for (const r of records) {
       await this.messageService.readBiz(userId, 'pet_health', r.id);
@@ -615,7 +620,8 @@ export class PetHealthService {
   present(record: PetHealthEntity) {
     return {
       ...record,
-      photos: parseList(record.attachments),
+      media: parseList(record.attachments),
+      photos: parseList(record.attachments).filter(x => !isVideo(x)),
       times: parseTimes(record.doseTimes),
     };
   }
@@ -649,7 +655,8 @@ export class PetHealthService {
       time: r.occurTime || String(r.createTime || '').slice(11, 16),
       value,
       cost: r.cost === null || r.cost === undefined ? null : Number(r.cost),
-      photos: parseList(r.attachments),
+      media: parseList(r.attachments),
+      photos: parseList(r.attachments).filter(x => !isVideo(x)),
       highlight: [0, 1, 4].includes(r.type),
     };
   }
@@ -742,9 +749,12 @@ export class PetHealthService {
         throw new CoolCommException('疗程结束日期无效');
       }
     }
-    const photos = parseList(data.attachments ?? data.photos)
-      .filter(url => url.length <= 500)
-      .slice(0, 9);
+    const photos =
+      type === 5
+        ? urls(data.attachments ?? data.photos)
+        : parseList(data.attachments ?? data.photos)
+            .filter(url => url.length <= 500)
+            .slice(0, 9);
     return {
       type,
       itemName,

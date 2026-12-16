@@ -8,6 +8,7 @@ import { InjectEntityModel } from '@midwayjs/typeorm';
 import { Equal, Repository } from 'typeorm';
 import { MemberInfoEntity } from '../../entity/info';
 import { MEMBER_LOG_TYPE, MemberService } from '../../service/info';
+import { quota } from '../../service/storage';
 import { UserInfoEntity } from '../../../user/entity/info';
 
 /**
@@ -19,7 +20,12 @@ import { UserInfoEntity } from '../../../user/entity/info';
   pageQueryOp: {
     fieldEq: ['a.isLifetime', 'a.userId'],
     keyWordLikeFields: ['b.nickName', 'b.phone'],
-    select: ['a.*', 'b.nickName as nickName', 'b.phone as phone', 'b.avatarUrl as avatarUrl'],
+    select: [
+      'a.*',
+      'b.nickName as nickName',
+      'b.phone as phone',
+      'b.avatarUrl as avatarUrl',
+    ],
     join: [
       {
         entity: UserInfoEntity,
@@ -41,11 +47,18 @@ export class AdminMemberInfoController extends BaseController {
   @InjectEntityModel(UserInfoEntity)
   userInfoEntity: Repository<UserInfoEntity>;
 
+  @Post('/storage', { summary: '查看账号用量和有效扩容订单' })
+  async storage(@Body('userId') userId: number) {
+    await this.checkUser(userId);
+    return this.ok(await quota(this.userInfoEntity.manager, Number(userId)));
+  }
+
   @Post('/grant', { summary: '手动发放会员' })
   async grant(
     @Body('userId') userId: number,
     @Body('days') days: number,
     @Body('lifetime') lifetime: boolean,
+    @Body('planType') planType: number,
     @Body('remark') remark: string
   ) {
     await this.checkUser(userId);
@@ -54,6 +67,7 @@ export class AdminMemberInfoController extends BaseController {
         type: MEMBER_LOG_TYPE.ADMIN_GRANT,
         days,
         lifetime: !!lifetime,
+        planType: lifetime ? 2 : Number(planType) === 0 ? 0 : 1,
         operatorId: this.ctx.admin.userId,
         remark,
       })

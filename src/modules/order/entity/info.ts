@@ -16,7 +16,7 @@ export class OrderInfoEntity extends BaseEntity {
 
   @Column({
     comment: '订单类型',
-    dict: ['会员', '商城'],
+    dict: ['会员', '商城', '空间扩容'],
     default: 0,
   })
   orderType: number;

@@ -9,6 +9,16 @@ import { PlantInfoEntity } from '../../plant/entity/info';
 import { PlusRequiredException } from '../exception';
 import { addDaysTime, nowTime } from '../../../comm/date';
 
+import {
+  baseAt,
+  BASE_MB,
+  FREE_MB,
+  extend,
+  remaining,
+  refundTerms,
+  localTime,
+} from './storage';
+
 /** 套餐类型 */
 export const PLAN_TYPE = { MONTH: 0, YEAR: 1, LIFETIME: 2 };
 
@@ -39,6 +49,8 @@ export interface MemberChange {
   type: number;
   /** 顺延或回收的天数 */
   days?: number;
+  planType?: number;
+  storageMB?: number;
   lifetime?: boolean;
   firstYear?: boolean;
   /** 撤销全部权益（后台操作） */
@@ -86,7 +98,8 @@ export class MemberService extends BaseService {
       isLifetime: Number(member?.isLifetime) === 1,
       expireTime: member?.expireTime || null,
       firstYearUsed: Number(member?.firstYearUsed) === 1,
-      free: this.free,
+      free: { ...this.free, storageMB: FREE_MB },
+      storage: baseAt(member, Date.now()),
     };
   }
 
@@ -128,13 +141,21 @@ export class MemberService extends BaseService {
     return this.mutate(userId, change, manager, member => {
       if (change.lifetime) {
         member.isLifetime = 1;
+        member.lifetimeMB = change.storageMB || BASE_MB[2];
       } else {
-        const now = nowTime();
-        const base =
-          member.expireTime && member.expireTime > now
-            ? member.expireTime
-            : now;
-        member.expireTime = addDaysTime(base, Number(change.days));
+        const at = Math.floor(Date.now() / 1000) * 1000;
+        const plan = change.planType ?? (change.days >= 365 ? 1 : 0);
+        member.storageTerms = extend(
+          remaining(member, at),
+          at,
+          plan,
+          change.storageMB || BASE_MB[plan],
+          Number(change.days),
+          change.orderId
+        );
+        member.expireTime = localTime(
+          member.storageTerms[member.storageTerms.length - 1].end
+        );
       }
       if (change.firstYear) member.firstYearUsed = 1;
     });
@@ -148,6 +169,8 @@ export class MemberService extends BaseService {
     return this.mutate(userId, change, manager, member => {
       const now = nowTime();
       if (change.all) {
+        member.storageTerms = [];
+        member.lifetimeMB = 0;
         member.isLifetime = 0;
         if (member.expireTime && member.expireTime > now) {
           member.expireTime = now;
@@ -156,6 +179,13 @@ export class MemberService extends BaseService {
       }
       if (change.lifetime) {
         member.isLifetime = 0;
+      } else if (change.orderId && member.storageTerms?.length) {
+        const at = Math.floor(Date.now() / 1000) * 1000;
+        const terms = remaining(member, at);
+        member.storageTerms = refundTerms(terms, at, change.orderId);
+        member.expireTime = localTime(
+          member.storageTerms[member.storageTerms.length - 1]?.end || at
+        );
       } else if (member.expireTime) {
         const rolled = addDaysTime(member.expireTime, -Number(change.days));
         member.expireTime = rolled > now ? rolled : now;
@@ -184,6 +214,8 @@ export class MemberService extends BaseService {
         .insert()
         .values({ userId })
         .orIgnore()
+        // 已有会员行时 MySQL 不返回 insertId，后面统一按 userId 加锁读取。
+        .updateEntity(false)
         .execute();
       const member = await repository.findOne({
         where: { userId: Equal(userId) },
@@ -203,6 +235,8 @@ export class MemberService extends BaseService {
       });
       return member;
     };
-    return manager ? run(manager) : this.memberInfoEntity.manager.transaction(run);
+    return manager
+      ? run(manager)
+      : this.memberInfoEntity.manager.transaction(run);
   }
 }

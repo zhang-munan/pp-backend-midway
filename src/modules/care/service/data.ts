@@ -15,10 +15,13 @@ import { AiMessageEntity } from '../../ai/entity/message';
 import { AiUsageEntity } from '../../ai/entity/usage';
 import { FeedbackInfoEntity } from '../../feedback/entity/info';
 import { MemberInfoEntity } from '../../member/entity/info';
+import { AlbumItemEntity } from '../../user/entity/album';
+import { AppUploadEntity } from '../../user/entity/upload';
 import { FamilyMemberEntity } from '../../family/entity/member';
 
 /** 档案与记录：「删除我的全部数据」和注销都会清掉 */
 export const BUSINESS_ENTITIES: EntityTarget<any>[] = [
+  AlbumItemEntity,
   PetDoseLogEntity,
   PetHealthEntity,
   PetInfoEntity,
@@ -52,6 +55,9 @@ export class CareDataService {
     const targets = options.account ? [...BUSINESS_ENTITIES, ...ACCOUNT_ENTITIES] : BUSINESS_ENTITIES;
     await this.petInfoEntity.manager.transaction(async manager => {
       for (const target of targets) await manager.delete(target, { userId });
+      await manager.update(AppUploadEntity, options.account ? { userId } : { userId, purpose: 'album' }, {
+        expiresAt: 1,
+      });
       if (options.account) {
         await manager.delete(FamilyMemberEntity, { ownerId: userId });
         await manager.delete(FamilyMemberEntity, { memberUserId: userId });
