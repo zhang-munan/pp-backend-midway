@@ -8,6 +8,7 @@ import { OrderInfoEntity } from '../entity/info';
 import { ProductInfoEntity } from '../entity/product';
 import { PACK, PACK_ORDER } from '../../member/service/storage';
 import { ProductInfoService, capacity, version } from './product';
+import { wechatNotification, wechatPayClient } from './wechat';
 import { PluginService } from '../../plugin/service/info';
 import { UserWxService } from '../../user/service/wx';
 import {
@@ -244,7 +245,10 @@ export class OrderInfoService extends BaseService {
   ) {
     const plugin: any = await this.getWechatPlugin();
     const config = await plugin.getConfig();
-    const wxpay = await plugin.getInstance();
+    const wxpay = await wechatPayClient(plugin, config);
+    if (!/^https:\/\//i.test(config.notify_url || '')) {
+      throw new CoolCommException('微信支付回调地址未配置，请联系管理员');
+    }
     const openid = await this.getWechatJsapiOpenid(userId, params.code);
     const expireAt = moment(order.createTime as any, 'YYYY-MM-DD HH:mm:ss')
       .add(this.timeoutMinutes, 'minutes')
@@ -353,7 +357,7 @@ export class OrderInfoService extends BaseService {
 
     let notifyData: any;
     try {
-      notifyData = await plugin.signVerify(ctx);
+      notifyData = await wechatNotification(plugin, ctx, await plugin.getConfig());
     } catch (e) {
       notifyData = null;
     }
@@ -408,7 +412,7 @@ export class OrderInfoService extends BaseService {
 
     let notifyData: any;
     try {
-      notifyData = await plugin.signVerify(ctx);
+      notifyData = await wechatNotification(plugin, ctx, config);
     } catch (e) {
       notifyData = null;
     }
@@ -447,8 +451,8 @@ export class OrderInfoService extends BaseService {
 
   /** 主动查询微信订单 */
   private async queryWechatTrade(order: OrderInfoEntity) {
-    const plugin: any = await this.pluginService.getInstance('pay-wx');
-    const wxpay = await plugin.getInstance();
+    const plugin: any = await this.getWechatPlugin();
+    const wxpay = await wechatPayClient(plugin);
     return this.unwrapWechatPayResult(
       await wxpay.query({ out_trade_no: order.orderNo })
     );
@@ -580,8 +584,8 @@ export class OrderInfoService extends BaseService {
         return false;
       }
       try {
-        const plugin: any = await this.pluginService.getInstance('pay-wx');
-        const wxpay = await plugin.getInstance();
+        const plugin: any = await this.getWechatPlugin();
+        const wxpay = await wechatPayClient(plugin);
         await wxpay.close(order.orderNo);
       } catch (e) {
         // 微信侧订单不存在或已关闭
@@ -781,7 +785,7 @@ export class OrderInfoService extends BaseService {
       throw new CoolCommException('当前订单无需同步退款状态');
     }
     const plugin: any = await this.getWechatPlugin();
-    const wxpay = await plugin.getInstance();
+    const wxpay = await wechatPayClient(plugin);
     const result = await wxpay.find_refunds(order.refundNo);
     await this.applyWechatRefundResult(order, this.unwrapWechatPayResult(result));
     return this.orderInfoEntity.findOneBy({ id: Equal(orderId) });
@@ -864,7 +868,7 @@ export class OrderInfoService extends BaseService {
   private async refundByWechat(order: OrderInfoEntity, refundNo: string) {
     const plugin: any = await this.getWechatPlugin();
     const config = await plugin.getConfig();
-    const wxpay = await plugin.getInstance();
+    const wxpay = await wechatPayClient(plugin, config);
     return wxpay.refunds({
       out_trade_no: order.orderNo,
       out_refund_no: refundNo,

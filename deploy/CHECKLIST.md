@@ -68,7 +68,10 @@ node scripts/build-menu.mjs                          # → src/modules/base/menu
 
 ### pay-wx（微信支付 JSAPI）
 
-- 商户号、APIv3 密钥、商户证书序列号、商户私钥，`appid` 与小程序一致。
+- `appid` 与小程序一致，`mchid` 和 32 字节的 APIv3 密钥 `key` 均属于实际收款商户。
+- pay-wx 1.0.3 的 `publicKey` 要填商户 API 证书 `apiclient_cert.pem`（首行 `BEGIN CERTIFICATE`），SDK 从中提取证书序列号。`privateKey` 填配套的商户私钥 `apiclient_key.pem`。证书与商户号不一致时，核对收款主体并更换配套证书，切勿自动更改商户号。
+- 微信支付公钥模式下，`verifyPublicKey` 填微信支付公钥 `pub_key.pem`（首行 `BEGIN PUBLIC KEY`），用于验签。把它填到 `publicKey` 会导致 `Could not convert certificate from PEM: invalid type`。详见[微信支付验签说明](https://pay.wechatpay.cn/doc/v3/merchant/4012081606)。
+- 上述文件使用后端容器内可读的绝对路径，建议将证书目录单独只读挂载到容器中。不要将私钥放到静态资源、上传目录或代码库。可在容器内运行 `openssl x509 -in /实际路径/apiclient_cert.pem -noout -subject -serial -dates` 核对证书归属、序列号和有效期。
 - `notify_url`：`https://<域名>/maoyu_api/app/order/notify/wxpay`。
 - 退款回调默认是 `notify_url` 后追加 `/refund`；需要单独指定时配置 `refund_notify_url`。
 - 商户平台「产品中心 → 开发配置」需授权 JSAPI 支付，并关联小程序 appid。

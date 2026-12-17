@@ -135,7 +135,7 @@ test('payment notify settles an order closed locally but paid on WeChat', async 
   const { service, grant } = orderService(1);
   const order = { id: 3, userId: 7, orderNo: 'MY1', payAmount: 1500, status: ORDER_STATUS.CLOSED, payParams: { planType: 0, durationDays: 31 } };
   (service.orderInfoEntity.findOneBy as jest.Mock).mockResolvedValue(order);
-  service.pluginService = { getInstance: async () => ({ signVerify: async () => ({ trade_state: 'SUCCESS', out_trade_no: 'MY1', transaction_id: 'W1', amount: { total: 1500 } }) }) } as any;
+  service.pluginService = { getInstance: async () => ({ getConfig: async () => ({}), signVerify: async () => ({ trade_state: 'SUCCESS', out_trade_no: 'MY1', transaction_id: 'W1', amount: { total: 1500 } }) }) } as any;
   expect(await service.wxpayNotify(notifyCtx())).toEqual({ code: 'SUCCESS', message: '处理成功' });
   expect(grant).toHaveBeenCalledTimes(1);
 });
@@ -143,7 +143,7 @@ test('payment notify settles an order closed locally but paid on WeChat', async 
 test('payment notify with a mismatched amount is rejected', async () => {
   const { service, grant } = orderService(1);
   (service.orderInfoEntity.findOneBy as jest.Mock).mockResolvedValue({ id: 3, orderNo: 'MY1', payAmount: 1500, status: ORDER_STATUS.PENDING });
-  service.pluginService = { getInstance: async () => ({ signVerify: async () => ({ trade_state: 'SUCCESS', out_trade_no: 'MY1', transaction_id: 'W1', amount: { total: 1 } }) }) } as any;
+  service.pluginService = { getInstance: async () => ({ getConfig: async () => ({}), signVerify: async () => ({ trade_state: 'SUCCESS', out_trade_no: 'MY1', transaction_id: 'W1', amount: { total: 1 } }) }) } as any;
   const ctx = notifyCtx();
   expect((await service.wxpayNotify(ctx)).code).toBe('FAIL');
   expect(ctx.status).toBe(400);
@@ -178,7 +178,7 @@ test.each(['mp-weixin', 'iOS', 'android'])('%s membership orders use the same We
   const signed = { timeStamp: '1234567890', nonceStr: 'nonce', package: 'prepay_id=test', signType: 'RSA', paySign: 'signed' };
   const transactions_jsapi = jest.fn().mockResolvedValue({ data: signed });
   service.pluginService = { getInstance: async () => ({
-    getConfig: async () => ({ appid: 'wx-test', mchid: 'merchant' }),
+    getConfig: async () => ({ appid: 'wx-test', mchid: 'merchant', notify_url: 'https://example.org/app/order/notify/wxpay' }),
     getInstance: async () => ({ transactions_jsapi }),
   }) } as any;
   service.userWxService = { miniSession: jest.fn().mockResolvedValue({ openid: 'payer' }) } as any;
